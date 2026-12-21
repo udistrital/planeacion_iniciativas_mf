@@ -1,0 +1,55 @@
+/* El marco blanco es el relleno del diálogo, el mismo de los otros modales de iniciativas. */
+.visor-doc {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Título centrado entre el borde superior y el documento: 16px arriba y 16px abajo. */
+.visor-doc__barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin: -8px 0 16px;
+}
+
+.visor-doc__icono {
+  flex: 0 0 auto;
+  color: var(--primary);
+  font-size: 22px;
+  height: 22px;
+  width: 22px;
+}
+
+.visor-doc__titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+/* El botón (40px) no agranda la fila: ocupa el alto del ícono (22px). */
+.visor-doc__cerrar {
+  flex: 0 0 auto;
+  margin: -9px 0;
+  color: #6b6b6b;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.visor-doc__cerrar:hover {
+  color: var(--primary);
+  background-color: rgba(120, 20, 24, 0.08);
+}
+
+.visor-doc__marco {
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: #525659;
+}

@@ -1,0 +1,76 @@
+@import '../tabla-iniciativa';
+
+/* Elemento de origen de un espejo: solo lectura */
+.origen {
+  padding-top: 11px !important;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Código del elemento de origen (columna_codigo) */
+.col-codigo {
+  width: 120px;
+}
+
+/* Alineado con el nombre del elemento (.origen); la celda de una fila agregada lleva su propio espacio */
+.codigo__texto {
+  display: block;
+  padding-top: 5px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.nivel-1 .numero {
+  padding-top: 7px !important;
+}
+
+/* --fondo-celda también lo usa el degradado de celda-iniciativa */
+.tabla-caja > table .nivel-2 td {
+  --fondo-celda: #f3ebeb;
+}
+
+.tabla-caja > table .nivel-2 td.con-error {
+  --fondo-celda: #efdbdb;
+}
+
+.nivel-2 .numero {
+  padding-top: 11px !important;
+  padding-left: 14px !important;
+  font-weight: 500;
+}
+
+/* Ángulo que une la fila interna con la del primer nivel. */
+.rama {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-left: 2px solid #b7bec6;
+  border-bottom: 2px solid #b7bec6;
+  vertical-align: 3px;
+}
+
+.fila-errores td {
+  background-color: #fff;
+}
+
+/*
+ * Con dos botones (lista interna), un lugar para cada uno: la caneca va siempre en el segundo y queda
+ * alineada también en las filas internas y en las que ya no dejan agregar.
+ */
+.botones {
+  display: grid;
+  grid-auto-columns: 40px;
+  grid-auto-flow: column;
+  column-gap: 4px;
+  justify-content: center;
+}
+
+.botones--dos {
+  grid-template-columns: repeat(2, 40px);
+
+  .botones__eliminar {
+    grid-column: 2;
+  }
+}

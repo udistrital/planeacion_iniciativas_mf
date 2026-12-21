@@ -1,0 +1,19 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "strict": false,
+    "noPropertyAccessFromIndexSignature": false,
+    "types": [
+      "jasmine"
+    ],
+    "paths": {
+      "@udistrital/planeacion-utilidades-module": ["./src/testing/planeacion-utilidades-module.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

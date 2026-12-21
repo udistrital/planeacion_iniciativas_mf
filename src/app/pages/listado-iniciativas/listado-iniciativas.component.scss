@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.mat-mdc-card {
+  background-color: #f1f5f8;
+}
+
+/* .card-oas usa 100vw, que incluye la barra de scroll y provoca scroll horizontal */
+.mat-mdc-card.card-oas {
+  width: auto;
+}
+
+th {
+  color: white;
+}
+
+th,
+td {
+  text-align: center !important;
+  padding: 8px !important;
+}
+
+.columnaId {
+  width: 8%;
+}
+
+.botonesAcciones {
+  width: 15%;
+}
+
+.textGuide {
+  background-color: #ffff;
+  border: 1px solid var(--primary);
+  border-radius: 15px;
+  box-shadow: var(--primary) 3px 4px 0;
+  color: #0a0a0a;
+  display: inline-block;
+  font-size: 1.1em;
+  padding: 1%;
+  text-decoration: none;
+  margin-bottom: 1%;
+  width: 97%;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.columnaFecha {
+  white-space: nowrap;
+}
+
+td {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  table {
+    font-size: 12px;
+  }
+
+  th,
+  td {
+    padding: 4px;
+  }
+}

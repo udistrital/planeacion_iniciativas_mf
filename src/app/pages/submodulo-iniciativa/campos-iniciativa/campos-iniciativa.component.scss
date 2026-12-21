@@ -1,0 +1,303 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Grupo en columnas (GRUPOS_EN_COLUMNAS): hasta 4 columnas, menos en pantallas angostas */
+:host(.campos--columnas) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(14rem, 22%), 1fr));
+  gap: 0.25rem 1rem;
+  align-items: start;
+
+  .campo-en-columna {
+    min-width: 0;
+  }
+
+  .campo-en-columna .iniciativa-error {
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .iniciativa-campo--corto {
+    max-width: none;
+  }
+
+  /*
+   * La ayuda ocupa las líneas que necesite y empuja lo de abajo (Material reserva solo una).
+   * ::ng-deep para que también aplique a los catálogos.
+   */
+  ::ng-deep .mat-mdc-form-field-hint-wrapper {
+    position: static;
+  }
+
+  ::ng-deep .mat-mdc-form-field-bottom-align::before {
+    display: none;
+  }
+}
+
+.iniciativa-campo {
+  width: 100%;
+}
+
+.iniciativa-campo--corto {
+  max-width: 420px;
+}
+
+/* Sin etiqueta: sin el alto que Material reserva para ella */
+:host ::ng-deep .iniciativa-campo--sin-etiqueta .mat-mdc-text-field-wrapper.mdc-text-field--filled .mat-mdc-form-field-infix {
+  min-height: 0;
+  padding: 14px 0 9px;
+}
+
+.container-border {
+  min-width: 0; /* Para que la matriz se desplace dentro y no estire el fieldset */
+  margin: 0 0 1.25rem;
+  padding: 0.25rem 1rem 0.5rem;
+  border: 1px solid var(--primary);
+  border-radius: 15px;
+}
+
+.titulo {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0.5rem;
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/*
+ * Secciones plegables (SUBMODULOS_PLEGABLES): tarjetas blancas separadas, con el borde izquierdo
+ * vino, el ícono de la sección en un círculo rosado, lo elegido en una etiqueta y la flecha en un
+ * círculo. Material pone sombra, márgenes y esquinas propias al panel: aquí se reemplazan.
+ */
+.plegables {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 1.25rem;
+}
+
+/* .plegables delante para ganarle a las reglas de esquinas y márgenes de mat-accordion */
+.plegables .mat-expansion-panel.plegable {
+  margin: 0;
+  overflow: hidden;
+  border-left: 3px solid var(--primary);
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+  transition: box-shadow 150ms ease;
+
+  &.mat-expanded {
+    box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12), 0 1px 3px rgba(16, 24, 40, 0.08);
+
+    /* Abierto, el encabezado toma el gris del contenido: así el selector (blanco) no se pierde */
+    .plegable__encabezado {
+      background-color: #f1f5f8;
+    }
+  }
+
+  /*
+   * El contenido, separado del encabezado por una línea y con el fondo de la tarjeta del submódulo
+   * (.con-secciones): los campos son cajas blancas (styles.scss) y sobre blanco no se distinguirían.
+   */
+  ::ng-deep .mat-expansion-panel-body {
+    padding: 16px 20px 12px;
+    border-top: 1px solid #e3e7ee;
+    background-color: #f1f5f8;
+  }
+}
+
+.plegable__encabezado {
+  padding: 0 16px 0 20px;
+}
+
+.plegable__titulo {
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  max-width: 55%;
+  margin-right: 16px;
+}
+
+.plegable__icono {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #f7eaea;
+  color: var(--primary);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+  }
+}
+
+.plegable__nombre {
+  overflow: hidden;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Lo elegido en la sección, en una etiqueta de una línea que termina en «…»; completo al pasar el mouse */
+.plegable__resumen {
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.plegable__chip {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid #e3e7ee;
+  border-radius: 999px;
+  background-color: #f3f5f8;
+  color: #374151;
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plegable__chip--vacio {
+  color: #8a9097;
+  font-style: italic;
+}
+
+.plegable__pendiente {
+  flex: none;
+  color: var(--primary);
+}
+
+.plegable__flecha {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e3e7ee;
+  border-radius: 50%;
+  background-color: #f9fafb;
+  color: #4b5563;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 20px;
+  }
+}
+
+.iniciativa-calculado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid #3f51b5;
+  background: rgba(63, 81, 181, 0.06);
+}
+
+/* Valor traído de otro submódulo: conserva los saltos de línea */
+.iniciativa-traida strong {
+  white-space: pre-line;
+}
+
+.iniciativa-traida__vacia {
+  color: #8a9097;
+}
+
+/* Segundo texto de lo traído (mostrar_detalle) */
+.iniciativa-traida__detalle {
+  white-space: pre-line;
+}
+
+/* Ayuda pegada debajo de la caja: el margen de la caja pasa a la ayuda */
+.iniciativa-traida--con-ayuda {
+  margin-bottom: 0.25rem;
+}
+
+.iniciativa-ayuda.iniciativa-traida__ayuda {
+  margin: 0 0 1rem;
+  padding: 0 1rem;
+}
+
+.iniciativa-casilla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.iniciativa-etiqueta {
+  font-size: 0.8rem;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+/* Grupo de textos fijos: una sola caja, cada campo con su etiqueta a la izquierda y su valor en negrilla */
+.iniciativa-calculado.iniciativa-fijos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0;
+
+  dt {
+    font-weight: normal;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+}
+
+.iniciativa-ayuda {
+  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.6);
+  margin: 0 0 0.5rem;
+}
+
+.iniciativa-error {
+  font-size: 0.85rem;
+  margin: -0.5rem 0 0.75rem;
+  color: #c62828;
+}
+
+/* con-secciones lo pone la tarjeta del submódulo */
+:host-context(.con-secciones) {
+  .iniciativa-calculado {
+    border-left-color: var(--primary);
+    background: #fff;
+  }
+
+  .iniciativa-error {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 12px;
+    color: var(--primary);
+
+    mat-icon {
+      display: none;
+    }
+  }
+
+  /* Alinea el error con la ayuda del campo */
+  .mat-mdc-form-field + .iniciativa-error,
+  app-campo-catalogo-iniciativa + .iniciativa-error {
+    padding: 0 1em;
+  }
+}
