@@ -6,5 +6,7 @@
       <mat-icon>close</mat-icon>
     </button>
   </div>
-  <iframe *ngIf="urlSegura" class="visor-doc__marco" [src]="urlSegura" [title]="'Documento ' + datos.nombre"></iframe>
+  @if (urlSegura) {
+    <iframe class="visor-doc__marco" [src]="urlSegura" [title]="'Documento ' + datos.nombre"></iframe>
+  }
 </div>

@@ -33,9 +33,10 @@ import { RechazoIniciativaDialogoComponent } from './rechazo-iniciativa-dialogo/
  * en PDF.
  */
 @Component({
-  selector: 'app-vista-iniciativa',
-  templateUrl: './vista-iniciativa.component.html',
-  styleUrls: ['./vista-iniciativa.component.scss'],
+    selector: 'app-vista-iniciativa',
+    templateUrl: './vista-iniciativa.component.html',
+    styleUrls: ['./vista-iniciativa.component.scss'],
+    standalone: false
 })
 export class VistaIniciativaComponent implements OnInit {
   readonly acciones = ACCIONES_INICIATIVA;

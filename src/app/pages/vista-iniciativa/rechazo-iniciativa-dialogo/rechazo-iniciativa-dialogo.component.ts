@@ -7,9 +7,10 @@ import { DescripcionAccion, MAXIMO_TEXTO_OBSERVACION } from '../../utils';
  * se cancela.
  */
 @Component({
-  selector: 'app-rechazo-iniciativa-dialogo',
-  templateUrl: './rechazo-iniciativa-dialogo.component.html',
-  styleUrls: ['./rechazo-iniciativa-dialogo.component.scss'],
+    selector: 'app-rechazo-iniciativa-dialogo',
+    templateUrl: './rechazo-iniciativa-dialogo.component.html',
+    styleUrls: ['./rechazo-iniciativa-dialogo.component.scss'],
+    standalone: false
 })
 export class RechazoIniciativaDialogoComponent {
   readonly maximo = MAXIMO_TEXTO_OBSERVACION;

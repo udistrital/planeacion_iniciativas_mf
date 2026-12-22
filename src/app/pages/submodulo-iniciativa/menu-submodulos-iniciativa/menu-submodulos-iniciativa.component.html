@@ -8,21 +8,27 @@
       <mat-select [value]="actual" (selectionChange)="irAClave($event.value)" aria-label="Submódulo"
         panelClass="selector-submodulos__panel" [panelWidth]="null">
         <mat-select-trigger>
-          <span class="opcion" *ngIf="seleccionado">
-            <span class="punto" [style.background-color]="seleccionado.estado.color" aria-hidden="true"></span>
-            <span class="opcion__nombre">{{ seleccionado.nombre }}</span>
-            <small class="opcion__estado">{{ seleccionado.estado.nombre }}</small>
-          </span>
-        </mat-select-trigger>
-        <mat-optgroup *ngFor="let modulo of modulos; trackBy: porClave" [label]="modulo.nombre">
-          <mat-option *ngFor="let submodulo of modulo.submodulos; trackBy: porClave" [value]="submodulo.clave">
+          @if (seleccionado) {
             <span class="opcion">
-              <span class="punto" [style.background-color]="submodulo.estado.color" aria-hidden="true"></span>
-              <span class="opcion__nombre">{{ submodulo.nombre }}</span>
-              <small class="opcion__estado">{{ submodulo.estado.nombre }}</small>
+              <span class="punto" [style.background-color]="seleccionado.estado.color" aria-hidden="true"></span>
+              <span class="opcion__nombre">{{ seleccionado.nombre }}</span>
+              <small class="opcion__estado">{{ seleccionado.estado.nombre }}</small>
             </span>
-          </mat-option>
-        </mat-optgroup>
+          }
+        </mat-select-trigger>
+        @for (modulo of modulos; track porClave($index, modulo)) {
+          <mat-optgroup [label]="modulo.nombre">
+            @for (submodulo of modulo.submodulos; track porClave($index, submodulo)) {
+              <mat-option [value]="submodulo.clave">
+                <span class="opcion">
+                  <span class="punto" [style.background-color]="submodulo.estado.color" aria-hidden="true"></span>
+                  <span class="opcion__nombre">{{ submodulo.nombre }}</span>
+                  <small class="opcion__estado">{{ submodulo.estado.nombre }}</small>
+                </span>
+              </mat-option>
+            }
+          </mat-optgroup>
+        }
       </mat-select>
     </mat-form-field>
     <button mat-icon-button color="primary" type="button" [disabled]="!siguiente" (click)="ir(siguiente)"

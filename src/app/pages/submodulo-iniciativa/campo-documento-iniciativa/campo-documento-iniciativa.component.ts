@@ -15,9 +15,10 @@ import { VisorDocumentoIniciativaComponent } from '../visor-documento-iniciativa
  * al quitar el archivo. Los errores del servidor los muestra el componente que lo contiene.
  */
 @Component({
-  selector: 'app-campo-documento-iniciativa',
-  templateUrl: './campo-documento-iniciativa.component.html',
-  styleUrls: ['./campo-documento-iniciativa.component.scss'],
+    selector: 'app-campo-documento-iniciativa',
+    templateUrl: './campo-documento-iniciativa.component.html',
+    styleUrls: ['./campo-documento-iniciativa.component.scss'],
+    standalone: false
 })
 export class CampoDocumentoIniciativaComponent {
   @Input() nodo!: NodoDefinicion;
