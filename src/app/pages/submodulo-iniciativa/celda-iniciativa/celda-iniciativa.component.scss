@@ -1,0 +1,158 @@
+/* El fondo de la celda (--fondo-celda) lo pone la tabla en el td; el degradado lo usa. */
+:host {
+  display: block;
+}
+
+.celda-caja {
+  position: relative;
+}
+
+/* Máximo 4 líneas; se ve completa con foco o con "Ver todo" */
+.celda {
+  display: block;
+  width: 100%;
+  max-height: calc(4 * 1.4em + 11px);
+  overflow: hidden;
+  margin: 0;
+  padding: 6px 0 5px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+
+  .celda-caja:focus-within &,
+  .celda-caja.abierta & {
+    max-height: none;
+  }
+
+  &:focus {
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 4px;
+  }
+
+  &::placeholder {
+    color: #8a9097;
+  }
+
+  &:disabled {
+    color: #333;
+  }
+}
+
+.celda--resaltada {
+  font-weight: 500;
+}
+
+/* Igual que .col-numerica en _tabla-iniciativa.scss */
+.celda--numero {
+  text-align: center;
+}
+
+/* centrada: el texto, «Ver todo» y el error también van al centro */
+:host(.celda--centrada) {
+  text-align: center;
+
+  .celda {
+    text-align: center;
+  }
+}
+
+.celda--casilla {
+  text-align: center;
+}
+
+/* Referencia: lista de selección; el texto elegido se corta en una línea (la ayuda lo muestra completo) */
+.celda--seleccion {
+  max-height: none;
+  padding: 7px 0 6px;
+
+  &:focus {
+    padding-bottom: 5px;
+  }
+
+  &.mat-mdc-select-disabled ::ng-deep .mat-mdc-select-value {
+    color: #333;
+  }
+
+  ::ng-deep .mat-mdc-select-placeholder {
+    color: #8a9097;
+  }
+}
+
+/* Opciones de la referencia completas, en varias líneas si son largas */
+::ng-deep .opciones-celda-iniciativa {
+  .mat-mdc-option {
+    --mat-option-label-text-size: 12.25px;
+    height: auto;
+    min-height: 40px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    line-height: 1.35;
+  }
+
+  .mdc-list-item__primary-text {
+    white-space: normal;
+  }
+}
+
+.celda--calculada {
+  font-weight: 500;
+
+  &.vacia {
+    color: #8a9097;
+    font-weight: normal;
+  }
+}
+
+/* Degradado sobre la última línea cuando el texto no cabe */
+.desvanecido {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2.2em;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--fondo-celda, #fff));
+
+  .celda-caja:focus-within & {
+    display: none;
+  }
+}
+
+.ver-todo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Mientras se escribe en la celda ya se ve completa. */
+  .celda-caja:focus-within + & {
+    display: none;
+  }
+}
+
+.error-celda {
+  font-size: 12px;
+  color: var(--primary);
+}

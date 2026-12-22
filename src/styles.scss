@@ -1,0 +1,312 @@
+/*
+ * El root le quita a todo los márgenes y rellenos del navegador (layout.css): aquí se devuelven. Con
+ * :where, la regla pesa menos que cualquier clase.
+ */
+html :where(planeacion-iniciativas-mf, .iniciativas-overlay) * {
+  margin: revert;
+  padding: revert;
+  box-sizing: revert;
+}
+
+/*
+ * Estilos comunes de las pantallas. Van dentro del microcliente y de sus listas flotantes y modales
+ * (ver theme-angular-material.scss), para no cambiar a los demás.
+ */
+planeacion-iniciativas-mf,
+.iniciativas-overlay {
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+
+  b {
+    color: var(--primary);
+  }
+
+  a {
+    color: var(--primary);
+  }
+
+  ul {
+    list-style-type: none;
+  }
+
+  mat-label {
+    color: var(--primary);
+  }
+
+  // Tablas
+  table thead tr th:nth-child(n + 2),
+  table tbody tr td:nth-child(n + 2) {
+    border-left: none;
+  }
+
+  table tbody tr td {
+    padding: 10px !important;
+  }
+
+  table + * {
+    margin-top: 1em;
+  }
+
+  td.mat-mdc-cell,
+  th.mat-mdc-header-cell {
+    padding: 1em;
+    width: 50vmax;
+    height: 100%;
+    line-height: normal;
+  }
+
+  .mat-mdc-table th.mat-mdc-header-cell {
+    color: white;
+    background-color: var(--primary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .mat-mdc-header-row {
+    height: 56px;
+  }
+
+  .mat-mdc-row {
+    height: 48px;
+  }
+
+  .mat-mdc-row:nth-child(even) {
+    background-color: #e7d6d6;
+  }
+
+  .mat-mdc-row:nth-child(odd) {
+    background-color: white;
+  }
+
+  // Tarjetas: el relleno lo pone la tarjeta y no cada parte
+  .mat-mdc-card {
+    display: block;
+    padding: 16px;
+    color: rgba(0, 0, 0, 0.87);
+  }
+
+  .mat-mdc-card-header {
+    padding: 0;
+  }
+
+  .mat-mdc-card-header-text {
+    margin: 0 16px;
+  }
+
+  .mat-mdc-card-title {
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+  .mat-mdc-card-header .mat-mdc-card-title {
+    font-size: 20px;
+  }
+
+  .mat-mdc-card-content {
+    display: block;
+    margin-bottom: 16px;
+    padding: 0;
+    font-size: 14px;
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  .mat-mdc-card-actions {
+    min-height: 0;
+    margin-right: -8px;
+    margin-left: -8px;
+    padding: 8px 0;
+
+    .mat-mdc-button-base {
+      margin: 0 8px;
+
+      &:first-child {
+        margin-right: 0;
+        margin-left: 0;
+      }
+    }
+  }
+
+  .mat-mdc-card > .mat-mdc-card-actions:last-child {
+    margin-bottom: -8px;
+    padding-bottom: 0;
+  }
+
+  .card-oas {
+    width: calc(100vw - 60px);
+  }
+
+  // Botones: el texto del botón lleno va en blanco y los íconos conservan su tamaño
+  .mat-mdc-raised-button.mat-primary:not(:disabled) {
+    --mdc-protected-button-label-text-color: #fff;
+    --mat-mdc-button-persistent-ripple-color: #fff;
+  }
+
+  .mat-mdc-button-base:not(.mat-mdc-icon-button) > .mat-icon {
+    width: 24px;
+    height: 24px;
+    margin: 0 4px 0 0;
+    font-size: 24px;
+  }
+
+  .mat-mdc-button-base:not(.mat-mdc-icon-button) > .mdc-button__label + .mat-icon {
+    margin: 0 0 0 4px;
+  }
+
+  .mat-mdc-button > .mdc-button__label,
+  .mat-mdc-outlined-button > .mdc-button__label {
+    line-height: 34px;
+  }
+
+  .mat-mdc-button {
+    padding: 0 16px;
+  }
+
+  .mat-mdc-icon-button {
+    letter-spacing: normal;
+  }
+
+  // Campos: caja blanca, más baja que la de Material y con la etiqueta arriba del texto
+  .mat-mdc-text-field-wrapper.mdc-text-field--filled {
+    padding: 0 10.5px;
+    background-color: #fff;
+  }
+
+  .mat-mdc-form-field-infix {
+    min-height: 44px;
+  }
+
+  .mat-mdc-text-field-wrapper.mdc-text-field--filled:not(.mdc-text-field--no-label) .mat-mdc-form-field-infix {
+    padding-top: 22px;
+    padding-bottom: 4px;
+  }
+
+  .mdc-text-field--filled .mat-mdc-form-field-flex .mat-mdc-floating-label {
+    top: 22px;
+  }
+
+  .mdc-text-field--filled .mat-mdc-form-field-flex .mdc-floating-label--float-above {
+    transform: translateY(-100%) scale(0.75);
+  }
+
+  .mat-mdc-form-field .mat-mdc-form-field-infix .mat-mdc-input-element {
+    line-height: 1.125;
+  }
+
+  .mat-mdc-form-field-icon-suffix > .mat-icon {
+    padding: 0;
+  }
+
+  // Blanca también con el foco o deshabilitada, y el texto deshabilitado se lee
+  .mat-mdc-form-field-focus-overlay {
+    display: none;
+  }
+
+  .mat-mdc-form-field {
+    --mdc-filled-text-field-disabled-container-color: #fff;
+    --mdc-filled-text-field-disabled-input-text-color: #333;
+  }
+
+  // Con error, el campo va en vino como el resto del formulario
+  .mat-mdc-form-field {
+    --mdc-filled-text-field-error-active-indicator-color: var(--primary);
+    --mdc-filled-text-field-error-focus-active-indicator-color: var(--primary);
+    --mdc-filled-text-field-error-hover-active-indicator-color: var(--primary);
+    --mdc-filled-text-field-error-label-text-color: var(--primary);
+    --mdc-filled-text-field-error-focus-label-text-color: var(--primary);
+    --mdc-filled-text-field-error-hover-label-text-color: var(--primary);
+    --mdc-filled-text-field-error-caret-color: var(--primary);
+  }
+
+  .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field-error-wrapper {
+    padding: 0 12px;
+  }
+
+  .mat-mdc-form-field-hint {
+    color: rgba(0, 0, 0, 0.6);
+    line-height: 16px;
+  }
+
+  // Casillas: sin marcar, blancas con el borde gris (Material las deja transparentes); marcadas, en vino
+  .mat-mdc-checkbox.mat-primary {
+    --mdc-checkbox-selected-checkmark-color: #fff;
+
+    // La zona de clic (28px) sobresale de la casilla (18px) sin ocupar espacio
+    .mdc-checkbox {
+      margin: -5px 3px -5px -5px;
+    }
+
+    .mdc-checkbox .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate) ~ .mdc-checkbox__background {
+      background-color: #fff;
+    }
+  }
+
+  // Modales: el marco blanco alrededor de la tarjeta
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    box-sizing: border-box;
+    padding: 24px;
+  }
+
+  // Opciones de las listas
+  .mat-mdc-option {
+    --mat-option-label-text-size: 16px;
+    box-sizing: border-box;
+  }
+
+  .mat-mdc-optgroup-label {
+    color: rgba(0, 0, 0, 0.54);
+  }
+}
+
+/*
+ * Los estilos globales de un microcliente siguen en la página al pasar a otro. Estos son los de
+ * Construcción que cambiarían las pantallas: letra, márgenes y rellenos. También pinta de vino todo th: los
+ * que aquí van en otro color lo llevan con !important en su componente.
+ */
+planeacion-iniciativas-mf,
+.iniciativas-overlay {
+  .mat-mdc-card-title {
+    margin: 0 !important;
+    font-family: inherit !important;
+  }
+
+  .mat-mdc-card-header .mat-mdc-card-title {
+    margin-bottom: 8px !important;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    padding-top: 0 !important;
+  }
+
+  .mat-mdc-select-value {
+    padding: 0;
+  }
+
+  .mat-mdc-paginator-container,
+  .mat-mdc-select-trigger,
+  mat-option,
+  mat-error,
+  mat-label,
+  th,
+  table tbody tr td {
+    font-family: inherit;
+  }
+}
+
+// Avisos de SweetAlert: van en el body
+.swal2-styled.swal2-confirm {
+  background-color: var(--primary) !important;
+}
+
+.swal2-loader {
+  border-color: var(--primary) transparent var(--primary) transparent !important;
+}

@@ -1,0 +1,97 @@
+.iniciativa-campo {
+  width: 100%;
+}
+
+.flecha {
+  color: rgba(0, 0, 0, 0.54);
+  cursor: pointer;
+}
+
+/* Descripción del elemento elegido, bajo el campo (mismo gris que las ayudas del formulario) */
+.detalle-elegido {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.6);
+  white-space: pre-line;
+}
+
+.flecha--deshabilitada {
+  visibility: hidden;
+}
+
+.celda-catalogo-caja {
+  display: flex;
+  align-items: center;
+
+  .celda-catalogo {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.flecha--celda {
+  flex: none;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* Igual que .celda en celda-iniciativa.component.scss */
+.celda-catalogo {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 6px 0 5px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+
+  &:focus {
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 4px;
+  }
+
+  &::placeholder {
+    color: #8a9097;
+  }
+
+  &:disabled {
+    color: #333;
+  }
+}
+
+/*
+ * Opciones en varias líneas en lugar de cortarse con «…». El panel va en el overlay de Material
+ * (fuera del componente), por eso ::ng-deep; la clase sugerencias-catalogo lo limita a este componente.
+ */
+::ng-deep .sugerencias-catalogo .mat-mdc-option {
+  height: auto;
+  min-height: 40px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  line-height: 1.35;
+  white-space: normal;
+
+  .mdc-list-item__primary-text {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+::ng-deep .sugerencias-catalogo .sugerencias-catalogo__detalle {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+::ng-deep .sugerencias-catalogo .mat-mdc-option + .mat-mdc-option {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
