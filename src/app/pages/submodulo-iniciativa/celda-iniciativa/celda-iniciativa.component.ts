@@ -17,9 +17,10 @@ import { textoTraido } from '../../utils/traidos.utils';
  * deja abierto (también en solo lectura).
  */
 @Component({
-  selector: 'app-celda-iniciativa',
-  templateUrl: './celda-iniciativa.component.html',
-  styleUrls: ['./celda-iniciativa.component.scss'],
+    selector: 'app-celda-iniciativa',
+    templateUrl: './celda-iniciativa.component.html',
+    styleUrls: ['./celda-iniciativa.component.scss'],
+    standalone: false
 })
 export class CeldaIniciativaComponent {
   @Input() fila!: Datos;

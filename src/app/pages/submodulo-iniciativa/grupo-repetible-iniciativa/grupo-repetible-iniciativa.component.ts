@@ -21,9 +21,10 @@ export interface ColumnaVista {
  * de otro, las filas salen del grupo de origen: no se agregan ni se eliminan aquí.
  */
 @Component({
-  selector: 'app-grupo-repetible-iniciativa',
-  templateUrl: './grupo-repetible-iniciativa.component.html',
-  styleUrls: ['./grupo-repetible-iniciativa.component.scss'],
+    selector: 'app-grupo-repetible-iniciativa',
+    templateUrl: './grupo-repetible-iniciativa.component.html',
+    styleUrls: ['./grupo-repetible-iniciativa.component.scss'],
+    standalone: false
 })
 export class GrupoRepetibleIniciativaComponent implements OnChanges {
   @Input() nodo!: NodoDefinicion;

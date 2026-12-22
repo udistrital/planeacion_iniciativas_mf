@@ -32,9 +32,10 @@ const ANCHO = { numero: 48, codigo: 120, columna: 160, numerica: 110, acciones: 
  * Con numerar_por, las filas se numeran n.m (las actividades de Cadena de valor, por objetivo específico).
  */
 @Component({
-  selector: 'app-tabla-jerarquica-iniciativa',
-  templateUrl: './tabla-jerarquica-iniciativa.component.html',
-  styleUrls: ['./tabla-jerarquica-iniciativa.component.scss'],
+    selector: 'app-tabla-jerarquica-iniciativa',
+    templateUrl: './tabla-jerarquica-iniciativa.component.html',
+    styleUrls: ['./tabla-jerarquica-iniciativa.component.scss'],
+    standalone: false
 })
 export class TablaJerarquicaIniciativaComponent implements OnChanges {
   @Input() nodo!: NodoDefinicion;

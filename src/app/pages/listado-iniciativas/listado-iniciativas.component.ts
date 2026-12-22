@@ -32,9 +32,10 @@ import {
  * usuario se consultan solo al crear, para elegir con cuál.
  */
 @Component({
-  selector: 'app-listado-iniciativas',
-  templateUrl: './listado-iniciativas.component.html',
-  styleUrls: ['./listado-iniciativas.component.scss'],
+    selector: 'app-listado-iniciativas',
+    templateUrl: './listado-iniciativas.component.html',
+    styleUrls: ['./listado-iniciativas.component.scss'],
+    standalone: false
 })
 export class ListadoIniciativasComponent implements OnInit, OnDestroy {
   readonly columnas = ['numero', 'dependencia', 'nombre', 'estado', 'responsable', 'fecha', 'acciones'];
