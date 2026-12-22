@@ -1,34 +1,55 @@
-<header class="iniciativa-repetible__encabezado" *ngIf="conTitulo || nodo.descripcion">
-  <h4 *ngIf="conTitulo">{{ nodo.nombre }}</h4>
-  <span class="iniciativa-ayuda" *ngIf="nodo.descripcion">{{ nodo.descripcion }}</span>
-</header>
+@if (conTitulo || nodo.descripcion) {
+  <header class="iniciativa-repetible__encabezado">
+    @if (conTitulo) {
+      <h4>{{ nodo.nombre }}</h4>
+    }
+    @if (nodo.descripcion) {
+      <span class="iniciativa-ayuda">{{ nodo.descripcion }}</span>
+    }
+  </header>
+}
 
 <div class="tabla-caja">
   <table class="tabla-traida" [style.min-width.px]="anchoMinimo">
     <thead>
       <tr>
         <th scope="col" class="col-numero">N.°</th>
-        <th scope="col" *ngFor="let campo of columnas; let columna = index; trackBy: porClave" [class.col-valor]="numericas[columna]"
+        @for (campo of columnas; track porClave(columna, campo); let columna = $index) {
+          <th scope="col" [class.col-valor]="numericas[columna]"
           [class.con-ayuda]="campo.descripcion" [matTooltip]="campo.descripcion">{{ campo.nombre }}</th>
+        }
       </tr>
     </thead>
     <tbody>
-      <tr *ngIf="!vista.length">
-        <td [attr.colspan]="columnas.length + 1" class="vacio">Aún no hay elementos de origen: complete primero el submódulo del que depende.</td>
-      </tr>
-      <tr *ngFor="let fila of vista; trackBy: porId">
-        <td class="numero"><span class="chip">{{ fila.numero }}</span></td>
-        <td *ngFor="let valor of fila.valores; let columna = index" [class.col-valor]="numericas[columna]">
-          <span *ngIf="texto(columna, valor) as contenido; else sinValor">{{ contenido }}</span>
-          <ng-template #sinValor><span class="sin-valor">—</span></ng-template>
-        </td>
-      </tr>
+      @if (!vista.length) {
+        <tr>
+          <td [attr.colspan]="columnas.length + 1" class="vacio">Aún no hay elementos de origen: complete primero el submódulo del que depende.</td>
+        </tr>
+      }
+      @for (fila of vista; track porId($index, fila)) {
+        <tr>
+          <td class="numero"><span class="chip">{{ fila.numero }}</span></td>
+          @for (valor of fila.valores; track valor; let columna = $index) {
+            <td [class.col-valor]="numericas[columna]">
+              @if (texto(columna, valor); as contenido) {
+                <span>{{ contenido }}</span>
+              } @else {
+                <span class="sin-valor">—</span>
+              }
+            </td>
+          }
+        </tr>
+      }
     </tbody>
-    <tfoot *ngIf="totales.length">
-      <tr class="fila-total">
-        <th scope="row" [attr.colspan]="1 + columnasDeEtiqueta">Total</th>
-        <td *ngFor="let total of totales" class="col-valor">{{ textoTotal(total) }}</td>
-      </tr>
-    </tfoot>
+    @if (totales.length) {
+      <tfoot>
+        <tr class="fila-total">
+          <th scope="row" [attr.colspan]="1 + columnasDeEtiqueta">Total</th>
+          @for (total of totales; track total) {
+            <td class="col-valor">{{ textoTotal(total) }}</td>
+          }
+        </tr>
+      </tfoot>
+    }
   </table>
 </div>

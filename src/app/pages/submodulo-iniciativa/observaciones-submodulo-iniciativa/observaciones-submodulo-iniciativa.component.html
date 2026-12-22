@@ -1,42 +1,52 @@
 <mat-card class="tarjeta">
   <mat-card-title class="titulo">Observaciones · {{ datos.nombreSubmodulo }}</mat-card-title>
 
-  <form class="nueva" *ngIf="puedePublicar" (ngSubmit)="publicar()">
-    <mat-form-field appearance="outline" class="nueva__campo">
-      <mat-label>Nueva observación</mat-label>
-      <textarea matInput name="texto" cdkTextareaAutosize cdkAutosizeMinRows="3" cdkAutosizeMaxRows="6"
-        [(ngModel)]="texto" [attr.maxlength]="maximo" [disabled]="publicando"
+  @if (puedePublicar) {
+    <form class="nueva" (ngSubmit)="publicar()">
+      <mat-form-field appearance="outline" class="nueva__campo">
+        <mat-label>Nueva observación</mat-label>
+        <textarea matInput name="texto" cdkTextareaAutosize cdkAutosizeMinRows="3" cdkAutosizeMaxRows="6"
+          [(ngModel)]="texto" [attr.maxlength]="maximo" [disabled]="publicando"
         placeholder="Escriba su observación sobre este submódulo"></textarea>
-      <mat-hint>Al publicar, el submódulo queda «Con observaciones».</mat-hint>
-      <mat-hint align="end">{{ texto.length }} / {{ maximo }}</mat-hint>
-    </mat-form-field>
-    <div class="nueva__enviar">
-      <button mat-raised-button color="primary" type="submit" [disabled]="!puedeEnviar">Publicar</button>
-    </div>
-  </form>
+        <mat-hint>Al publicar, el submódulo queda «Con observaciones».</mat-hint>
+        <mat-hint align="end">{{ texto.length }} / {{ maximo }}</mat-hint>
+      </mat-form-field>
+      <div class="nueva__enviar">
+        <button mat-raised-button color="primary" type="submit" [disabled]="!puedeEnviar">Publicar</button>
+      </div>
+    </form>
+  }
 
   <div class="lista">
-    <p class="vacio" *ngIf="!entradas.length">Aún no hay observaciones para este submódulo.</p>
+    @if (!entradas.length) {
+      <p class="vacio">Aún no hay observaciones para este submódulo.</p>
+    }
 
-    <article *ngFor="let observacion of entradas; trackBy: porId" class="entrada"
-      [class.entrada--planeacion]="esDeLaOAP(observacion)">
-      <div class="entrada__avatar" aria-hidden="true">{{ iniciales(observacion) }}</div>
-      <div class="entrada__cuerpo">
-        <header class="entrada__cabecera">
-          <div class="entrada__identidad">
-            <span class="entrada__rol" *ngIf="observacion.usuario_nombre">{{ nombreDeRol(observacion.rol) }}</span>
-            <div class="entrada__linea">
-              <strong class="entrada__autor">{{ observacion.usuario_nombre || nombreDeRol(observacion.rol) }}</strong>
-              <span class="entrada__propia" *ngIf="esPropia(observacion)">Usted</span>
+    @for (observacion of entradas; track porId($index, observacion)) {
+      <article class="entrada"
+        [class.entrada--planeacion]="esDeLaOAP(observacion)">
+        <div class="entrada__avatar" aria-hidden="true">{{ iniciales(observacion) }}</div>
+        <div class="entrada__cuerpo">
+          <header class="entrada__cabecera">
+            <div class="entrada__identidad">
+              @if (observacion.usuario_nombre) {
+                <span class="entrada__rol">{{ nombreDeRol(observacion.rol) }}</span>
+              }
+              <div class="entrada__linea">
+                <strong class="entrada__autor">{{ observacion.usuario_nombre || nombreDeRol(observacion.rol) }}</strong>
+                @if (esPropia(observacion)) {
+                  <span class="entrada__propia">Usted</span>
+                }
+              </div>
             </div>
-          </div>
-          <span class="entrada__meta">
-            <time [attr.datetime]="observacion.fecha">{{ observacion.fecha | date: 'dd/MM/yyyy HH:mm' }}</time>
-          </span>
-        </header>
-        <p class="entrada__texto">{{ observacion.texto }}</p>
-      </div>
-    </article>
+            <span class="entrada__meta">
+              <time [attr.datetime]="observacion.fecha">{{ observacion.fecha | date: 'dd/MM/yyyy HH:mm' }}</time>
+            </span>
+          </header>
+          <p class="entrada__texto">{{ observacion.texto }}</p>
+        </div>
+      </article>
+    }
   </div>
 
   <div class="acciones">
