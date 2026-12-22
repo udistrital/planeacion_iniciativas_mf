@@ -50,9 +50,10 @@ export interface FilaArbol {
  * valida que cada uno cuelgue de lo seleccionado arriba.
  */
 @Component({
-  selector: 'app-arbol-catalogo-iniciativa',
-  templateUrl: './arbol-catalogo-iniciativa.component.html',
-  styleUrls: ['./arbol-catalogo-iniciativa.component.scss'],
+    selector: 'app-arbol-catalogo-iniciativa',
+    templateUrl: './arbol-catalogo-iniciativa.component.html',
+    styleUrls: ['./arbol-catalogo-iniciativa.component.scss'],
+    standalone: false
 })
 export class ArbolCatalogoIniciativaComponent implements OnChanges, OnDestroy {
   /** El grupo (p. ej. Plan Estratégico de Desarrollo). */

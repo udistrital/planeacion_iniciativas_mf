@@ -23,9 +23,10 @@ export interface DatosObservaciones {
  * (publicada) para que la pantalla actualice el estado del submódulo sin esperar a que se cierre.
  */
 @Component({
-  selector: 'app-observaciones-submodulo-iniciativa',
-  templateUrl: './observaciones-submodulo-iniciativa.component.html',
-  styleUrls: ['./observaciones-submodulo-iniciativa.component.scss'],
+    selector: 'app-observaciones-submodulo-iniciativa',
+    templateUrl: './observaciones-submodulo-iniciativa.component.html',
+    styleUrls: ['./observaciones-submodulo-iniciativa.component.scss'],
+    standalone: false
 })
 export class ObservacionesSubmoduloIniciativaComponent {
   @Output() readonly publicada = new EventEmitter<SubmoduloVista>();

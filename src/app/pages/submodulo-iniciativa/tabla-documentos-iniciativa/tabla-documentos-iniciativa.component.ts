@@ -13,9 +13,10 @@ import { rutaCampo, rutaFila } from '../../utils/rutas.utils';
  * adicionales de la lista, cada uno con su nombre editable. La estructura sale de estructuraDeDocumentos.
  */
 @Component({
-  selector: 'app-tabla-documentos-iniciativa',
-  templateUrl: './tabla-documentos-iniciativa.component.html',
-  styleUrls: ['./tabla-documentos-iniciativa.component.scss'],
+    selector: 'app-tabla-documentos-iniciativa',
+    templateUrl: './tabla-documentos-iniciativa.component.html',
+    styleUrls: ['./tabla-documentos-iniciativa.component.scss'],
+    standalone: false
 })
 export class TablaDocumentosIniciativaComponent {
   @Input() estructura!: EstructuraDocumentos;

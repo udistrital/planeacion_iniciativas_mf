@@ -8,7 +8,9 @@
   <mat-form-field appearance="fill" class="campo">
     <mat-label>Unidad</mat-label>
     <mat-select [(ngModel)]="unidad">
-      <mat-option *ngFor="let opcion of datos.unidades" [value]="opcion">{{ opcion.Nombre }}</mat-option>
+      @for (opcion of datos.unidades; track opcion) {
+        <mat-option [value]="opcion">{{ opcion.Nombre }}</mat-option>
+      }
     </mat-select>
     <mat-hint>La iniciativa quedará a nombre de esta unidad</mat-hint>
   </mat-form-field>

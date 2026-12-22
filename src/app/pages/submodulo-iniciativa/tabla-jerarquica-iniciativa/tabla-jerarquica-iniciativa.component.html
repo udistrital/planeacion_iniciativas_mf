@@ -1,102 +1,157 @@
-<header class="iniciativa-repetible__encabezado" *ngIf="conTitulo || nodo.descripcion || minimo > 1">
-  <h4 *ngIf="conTitulo">{{ nodo.nombre }}</h4>
-  <span class="iniciativa-ayuda" *ngIf="nodo.descripcion">{{ nodo.descripcion }}</span>
-  <span class="iniciativa-ayuda" *ngIf="minimo > 1">Mínimo {{ minimo }}.</span>
-</header>
-<p class="iniciativa-ayuda" *ngIf="estructura.interna?.descripcion">
-  <strong>{{ estructura.interna?.nombre }}:</strong> {{ estructura.interna?.descripcion }}
-</p>
+@if (conTitulo || nodo.descripcion || minimo > 1) {
+  <header class="iniciativa-repetible__encabezado">
+    @if (conTitulo) {
+      <h4>{{ nodo.nombre }}</h4>
+    }
+    @if (nodo.descripcion) {
+      <span class="iniciativa-ayuda">{{ nodo.descripcion }}</span>
+    }
+    @if (minimo > 1) {
+      <span class="iniciativa-ayuda">Mínimo {{ minimo }}.</span>
+    }
+  </header>
+}
+@if (estructura.interna?.descripcion) {
+  <p class="iniciativa-ayuda">
+    <strong>{{ estructura.interna?.nombre }}:</strong> {{ estructura.interna?.descripcion }}
+  </p>
+}
 
 <div class="tabla-caja">
   <table class="tabla-jerarquica" [class.tabla--solo-numericas]="soloNumericas" [style.min-width.px]="anchoMinimo">
     <thead>
       <tr>
         <th scope="col" class="col-numero">N.°</th>
-        <th scope="col" class="col-codigo" *ngIf="conCodigo">{{ nodo.dato.columna_codigo?.nombre }}</th>
-        <th scope="col" *ngIf="esEspejo">{{ etiqueta }}</th>
-        <th scope="col" *ngFor="let columna of columnas" [class.col-numerica]="esNumerica(columna)" [class.col-casilla]="esCasilla(columna)"
+        @if (conCodigo) {
+          <th scope="col" class="col-codigo">{{ nodo.dato.columna_codigo?.nombre }}</th>
+        }
+        @if (esEspejo) {
+          <th scope="col">{{ etiqueta }}</th>
+        }
+        @for (columna of columnas; track columna) {
+          <th scope="col" [class.col-numerica]="esNumerica(columna)" [class.col-casilla]="esCasilla(columna)"
           [class.con-ayuda]="ayudas[columna]" [matTooltip]="ayudas[columna]">{{ encabezados[columna] }}</th>
-        <th scope="col" class="col-acciones" [class.col-acciones--una]="accionAngosta" *ngIf="conAcciones">Acciones</th>
+        }
+        @if (conAcciones) {
+          <th scope="col" class="col-acciones" [class.col-acciones--una]="accionAngosta">Acciones</th>
+        }
       </tr>
     </thead>
     <tbody>
-      <tr *ngIf="!filas.length">
-        <td [attr.colspan]="totalColumnas" class="vacio">
-          {{ esEspejo ? 'Aún no hay elementos de origen: complete primero el submódulo del que depende.' : 'Aún no hay registros.' }}
-        </td>
-      </tr>
+      @if (!filas.length) {
+        <tr>
+          <td [attr.colspan]="totalColumnas" class="vacio">
+            {{ esEspejo ? 'Aún no hay elementos de origen: complete primero el submódulo del que depende.' : 'Aún no hay registros.' }}
+          </td>
+        </tr>
+      }
 
-      <ng-container *ngFor="let fila of filas; let posicion = index; trackBy: porId">
+      @for (fila of filas; track porId(posicion, fila); let posicion = $index) {
         <!-- Primer nivel -->
         <tr class="nivel-1">
           <td class="numero"><span class="chip">{{ numero(fila, posicion) }}</span></td>
           <!-- Código del elemento; una fila agregada lo escribe -->
-          <td class="codigo" *ngIf="conCodigo" [class.con-error]="campoCodigo(fila) && erroresDeCampo(rutaDeFila(fila), campoCodigo(fila)).length">
-            <app-celda-iniciativa *ngIf="campoCodigo(fila) as campo; else codigoDelOrigen" [fila]="fila" [campo]="campo" [ruta]="rutaDeFila(fila)"
-              [numero]="numero(fila, posicion)" [contexto]="contexto"></app-celda-iniciativa>
-            <ng-template #codigoDelOrigen><span class="codigo__texto">{{ codigoDe(fila) }}</span></ng-template>
-          </td>
-          <td class="origen" *ngIf="esEspejo" [class.con-error]="campoEnOrigen(fila) && erroresDeCampo(rutaDeFila(fila), campoEnOrigen(fila)).length">
-            {{ textoOrigen(fila) }}<span *ngIf="esFilaObligatoria(fila)" aria-hidden="true"> *</span>
-            <app-celda-iniciativa *ngIf="campoEnOrigen(fila) as campo" [fila]="fila" [filas]="filas" [campo]="campo" [ruta]="rutaDeFila(fila)"
+          @if (conCodigo) {
+            <td class="codigo" [class.con-error]="campoCodigo(fila) && erroresDeCampo(rutaDeFila(fila), campoCodigo(fila)).length">
+              @if (campoCodigo(fila); as campo) {
+                <app-celda-iniciativa [fila]="fila" [campo]="campo" [ruta]="rutaDeFila(fila)"
+                [numero]="numero(fila, posicion)" [contexto]="contexto"></app-celda-iniciativa>
+              } @else {
+                <span class="codigo__texto">{{ codigoDe(fila) }}</span>
+              }
+            </td>
+          }
+          @if (esEspejo) {
+            <td class="origen" [class.con-error]="campoEnOrigen(fila) && erroresDeCampo(rutaDeFila(fila), campoEnOrigen(fila)).length">
+              {{ textoOrigen(fila) }}@if (esFilaObligatoria(fila)) {
+              <span aria-hidden="true"> *</span>
+            }
+            @if (campoEnOrigen(fila); as campo) {
+              <app-celda-iniciativa [fila]="fila" [filas]="filas" [campo]="campo" [ruta]="rutaDeFila(fila)"
               [numero]="numero(fila, posicion)" [contexto]="contexto" [textoVacio]="'Escriba cuál'"></app-celda-iniciativa>
+            }
           </td>
-          <td *ngFor="let columna of columnas" [class.con-error]="erroresDeCampo(rutaDeFila(fila), estructura.campos[columna]).length"
+        }
+        @for (columna of columnas; track columna) {
+          <td [class.con-error]="erroresDeCampo(rutaDeFila(fila), estructura.campos[columna]).length"
             [class.col-casilla]="esCasilla(columna)">
-            <app-celda-iniciativa *ngIf="estructura.campos[columna] as campo" [fila]="fila" [filas]="filas" [campo]="campo" [ruta]="rutaDeFila(fila)"
-              [numero]="numero(fila, posicion)" [contexto]="contexto" [resaltada]="tieneInterna"
+            @if (estructura.campos[columna]; as campo) {
+              <app-celda-iniciativa [fila]="fila" [filas]="filas" [campo]="campo" [ruta]="rutaDeFila(fila)"
+                [numero]="numero(fila, posicion)" [contexto]="contexto" [resaltada]="tieneInterna"
               [textoVacio]="textoVacio(fila)"></app-celda-iniciativa>
+            }
           </td>
-          <td class="acciones" *ngIf="conAcciones">
+        }
+        @if (conAcciones) {
+          <td class="acciones">
             <div class="botones" [class.botones--dos]="dosAcciones">
-              <button mat-icon-button color="primary" type="button" *ngIf="puedeAgregarInterna(fila)" (click)="agregarInterna(fila)"
-                matTooltip="Agregar {{ etiquetaInterna | lowercase }}"
-                [attr.aria-label]="'Agregar ' + (etiquetaInterna | lowercase) + ' a ' + numero(fila, posicion)">
-                <mat-icon>add_circle_outline</mat-icon>
-              </button>
-              <button mat-icon-button color="primary" type="button" class="botones__eliminar" *ngIf="puedeEliminar(fila)" (click)="eliminar(posicion)"
-                matTooltip="Eliminar {{ etiquetaDeFila(fila) | lowercase }}"
-                [attr.aria-label]="'Eliminar ' + (etiquetaDeFila(fila) | lowercase) + ' ' + numero(fila, posicion)">
-                <mat-icon>delete</mat-icon>
-              </button>
+              @if (puedeAgregarInterna(fila)) {
+                <button mat-icon-button color="primary" type="button" (click)="agregarInterna(fila)"
+                  matTooltip="Agregar {{ etiquetaInterna | lowercase }}"
+                  [attr.aria-label]="'Agregar ' + (etiquetaInterna | lowercase) + ' a ' + numero(fila, posicion)">
+                  <mat-icon>add_circle_outline</mat-icon>
+                </button>
+              }
+              @if (puedeEliminar(fila)) {
+                <button mat-icon-button color="primary" type="button" class="botones__eliminar" (click)="eliminar(posicion)"
+                  matTooltip="Eliminar {{ etiquetaDeFila(fila) | lowercase }}"
+                  [attr.aria-label]="'Eliminar ' + (etiquetaDeFila(fila) | lowercase) + ' ' + numero(fila, posicion)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
             </div>
           </td>
-        </tr>
-
-        <!-- Lista interna -->
-        <tr class="nivel-2" *ngFor="let hija of internas(fila); let posicionHija = index; trackBy: porId">
+        }
+      </tr>
+      <!-- Lista interna -->
+      @for (hija of internas(fila); track porId(posicionHija, hija); let posicionHija = $index) {
+        <tr class="nivel-2">
           <td class="numero"><span class="rama" aria-hidden="true"></span>{{ numero(fila, posicion) }}.{{ posicionHija + 1 }}</td>
-          <td *ngFor="let columna of columnas"
-            [class.con-error]="erroresDeCampo(rutaDeInterna(fila, hija), estructura.camposInternos[columna]).length"
-            [class.col-casilla]="esCasilla(columna)">
-            <app-celda-iniciativa *ngIf="estructura.camposInternos[columna] as campo" [fila]="hija" [filas]="internas(fila)" [campo]="campo"
-              [ruta]="rutaDeInterna(fila, hija)" [numero]="numero(fila, posicion) + '.' + (posicionHija + 1)" [contexto]="contexto"></app-celda-iniciativa>
-          </td>
-          <td class="acciones" *ngIf="puedeModificar">
-            <div class="botones botones--dos">
-              <button mat-icon-button color="primary" type="button" class="botones__eliminar" (click)="eliminarInterna(fila, posicion, posicionHija)"
-                matTooltip="Eliminar {{ etiquetaInterna | lowercase }}"
-                [attr.aria-label]="'Eliminar ' + (etiquetaInterna | lowercase) + ' ' + numero(fila, posicion) + '.' + (posicionHija + 1)">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
-          </td>
+          @for (columna of columnas; track columna) {
+            <td
+              [class.con-error]="erroresDeCampo(rutaDeInterna(fila, hija), estructura.camposInternos[columna]).length"
+              [class.col-casilla]="esCasilla(columna)">
+              @if (estructura.camposInternos[columna]; as campo) {
+                <app-celda-iniciativa [fila]="hija" [filas]="internas(fila)" [campo]="campo"
+                [ruta]="rutaDeInterna(fila, hija)" [numero]="numero(fila, posicion) + '.' + (posicionHija + 1)" [contexto]="contexto"></app-celda-iniciativa>
+              }
+            </td>
+          }
+          @if (puedeModificar) {
+            <td class="acciones">
+              <div class="botones botones--dos">
+                <button mat-icon-button color="primary" type="button" class="botones__eliminar" (click)="eliminarInterna(fila, posicion, posicionHija)"
+                  matTooltip="Eliminar {{ etiquetaInterna | lowercase }}"
+                  [attr.aria-label]="'Eliminar ' + (etiquetaInterna | lowercase) + ' ' + numero(fila, posicion) + '.' + (posicionHija + 1)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          }
         </tr>
-
-        <tr class="fila-errores" *ngIf="erroresDeFila(fila).length">
+      }
+      @if (erroresDeFila(fila).length) {
+        <tr class="fila-errores">
           <td [attr.colspan]="totalColumnas">
-            <div class="iniciativa-error" *ngFor="let mensaje of erroresDeFila(fila)">{{ mensaje }}</div>
+            @for (mensaje of erroresDeFila(fila); track mensaje) {
+              <div class="iniciativa-error">{{ mensaje }}</div>
+            }
           </td>
         </tr>
-      </ng-container>
-    </tbody>
-  </table>
+      }
+    }
+  </tbody>
+</table>
 </div>
 
-<button *ngIf="puedeAgregar" mat-stroked-button color="primary" type="button" class="agregar" (click)="agregar()">
-  <mat-icon>add</mat-icon> Agregar {{ etiqueta | lowercase }}
-</button>
+@if (puedeAgregar) {
+  <button mat-stroked-button color="primary" type="button" class="agregar" (click)="agregar()">
+    <mat-icon>add</mat-icon> Agregar {{ etiqueta | lowercase }}
+  </button>
+}
 <!-- En un espejo, las filas que agrega el usuario (filas_adicionales, p. ej. «Otras, ¿cuáles?») -->
-<button *ngIf="puedeAgregarOtra" mat-stroked-button color="primary" type="button" class="agregar" (click)="agregarOtra()">
-  <mat-icon>add</mat-icon> Agregar {{ etiquetaAgregada | lowercase }}
-</button>
+@if (puedeAgregarOtra) {
+  <button mat-stroked-button color="primary" type="button" class="agregar" (click)="agregarOtra()">
+    <mat-icon>add</mat-icon> Agregar {{ etiquetaAgregada | lowercase }}
+  </button>
+}

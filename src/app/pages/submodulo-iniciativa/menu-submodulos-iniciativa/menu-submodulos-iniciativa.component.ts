@@ -6,9 +6,10 @@ import { ESTADOS_SUBMODULO_POR_FORMULAR, ResumenModulo, ResumenSubmodulo } from 
  * al anterior o al siguiente (también entre módulos) y muestra cuántos van formulados.
  */
 @Component({
-  selector: 'app-menu-submodulos-iniciativa',
-  templateUrl: './menu-submodulos-iniciativa.component.html',
-  styleUrls: ['./menu-submodulos-iniciativa.component.scss'],
+    selector: 'app-menu-submodulos-iniciativa',
+    templateUrl: './menu-submodulos-iniciativa.component.html',
+    styleUrls: ['./menu-submodulos-iniciativa.component.scss'],
+    standalone: false
 })
 export class MenuSubmodulosIniciativaComponent implements OnChanges {
   /** Módulos de la iniciativa, en orden, cada uno con sus submódulos. */

@@ -11,9 +11,10 @@ export interface DatosSeleccionarUnidad {
  * vinculado a varias. Se cierra con la unidad elegida, o sin nada si cancela.
  */
 @Component({
-  selector: 'app-seleccionar-unidad-dialogo',
-  templateUrl: './seleccionar-unidad-dialogo.component.html',
-  styleUrls: ['./seleccionar-unidad-dialogo.component.scss'],
+    selector: 'app-seleccionar-unidad-dialogo',
+    templateUrl: './seleccionar-unidad-dialogo.component.html',
+    styleUrls: ['./seleccionar-unidad-dialogo.component.scss'],
+    standalone: false
 })
 export class SeleccionarUnidadDialogoComponent {
   unidad: Dependencia | null = null;

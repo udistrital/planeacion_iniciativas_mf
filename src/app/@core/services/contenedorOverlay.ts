@@ -11,6 +11,7 @@ import { Injectable } from '@angular/core';
 export class ContenedorOverlay extends OverlayContainer {
   protected override _createContainer(): void {
     super._createContainer();
-    this._containerElement.classList.add('iniciativas-overlay');
+    // super._createContainer() acaba de crearlo, así que aquí nunca es undefined.
+    this._containerElement!.classList.add('iniciativas-overlay');
   }
 }

@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 
-@include mat.core();
+@include mat.elevation-classes();
+@include mat.app-background();
 
 /*
  * Colores de la paleta de OAS (gaia-style.css): todos los tonos del color primario son var(--primary)
@@ -73,24 +74,24 @@ $md-warning: (
 );
 
 /* Los tamaños de letra de SISGPLAN, sin el espacio entre letras que pone Material. */
-$tipografia: mat.define-typography-config(
+$tipografia: mat.m2-define-typography-config(
   $font-family: 'Roboto, "Helvetica Neue", sans-serif',
-  $headline-5: mat.define-typography-level(24px, 32px, 400, $letter-spacing: normal),
-  $headline-6: mat.define-typography-level(20px, 32px, 500, $letter-spacing: normal),
-  $subtitle-1: mat.define-typography-level(16px, 28px, 400, $letter-spacing: normal),
-  $subtitle-2: mat.define-typography-level(14px, 24px, 500, $letter-spacing: normal),
-  $body-1: mat.define-typography-level(14px, 20px, 400, $letter-spacing: normal),
-  $body-2: mat.define-typography-level(14px, 20px, 400, $letter-spacing: normal),
-  $caption: mat.define-typography-level(12px, 20px, 400, $letter-spacing: normal),
-  $button: mat.define-typography-level(14px, 36px, 500, $letter-spacing: normal)
+  $headline-5: mat.m2-define-typography-level(24px, 32px, 400, $letter-spacing: normal),
+  $headline-6: mat.m2-define-typography-level(20px, 32px, 500, $letter-spacing: normal),
+  $subtitle-1: mat.m2-define-typography-level(16px, 28px, 400, $letter-spacing: normal),
+  $subtitle-2: mat.m2-define-typography-level(14px, 24px, 500, $letter-spacing: normal),
+  $body-1: mat.m2-define-typography-level(14px, 20px, 400, $letter-spacing: normal),
+  $body-2: mat.m2-define-typography-level(14px, 20px, 400, $letter-spacing: normal),
+  $caption: mat.m2-define-typography-level(12px, 20px, 400, $letter-spacing: normal),
+  $button: mat.m2-define-typography-level(14px, 36px, 500, $letter-spacing: normal)
 );
 
-$tema: mat.define-light-theme(
+$tema: mat.m2-define-light-theme(
   (
     color: (
-      primary: mat.define-palette($md-primary, 100),
-      accent: mat.define-palette(mat.$green-palette, A200, A100, A400),
-      warn: mat.define-palette($md-warning, 500),
+      primary: mat.m2-define-palette($md-primary, 100),
+      accent: mat.m2-define-palette(mat.$m2-green-palette, A200, A100, A400),
+      warn: mat.m2-define-palette($md-warning, 500),
     ),
     typography: $tipografia,
     density: 0,
@@ -104,7 +105,8 @@ $tema: mat.define-light-theme(
  */
 planeacion-iniciativas-mf,
 .iniciativas-overlay {
-  @include mat.core-theme($tema);
+  @include mat.elevation-classes();
+  @include mat.app-background();
   @include mat.autocomplete-theme($tema);
   @include mat.button-theme($tema);
   @include mat.button-toggle-theme($tema);

@@ -1,81 +1,105 @@
-<div class="pagina" *ngIf="resumen">
-  <header class="pagina__iniciativa">
-    <div class="pagina__textos">
-      <span class="pagina__rotulo">Iniciativa</span>
-      <!-- Si el nombre no cabe en dos líneas termina en «…»; la ayuda lo muestra completo -->
-      <h1 #titulo class="pagina__titulo" [matTooltip]="resumen.nombre" [matTooltipDisabled]="!estaCortado(titulo)"
+@if (resumen) {
+  <div class="pagina">
+    <header class="pagina__iniciativa">
+      <div class="pagina__textos">
+        <span class="pagina__rotulo">Iniciativa</span>
+        <!-- Si el nombre no cabe en dos líneas termina en «…»; la ayuda lo muestra completo -->
+        <h1 #titulo class="pagina__titulo" [matTooltip]="resumen.nombre" [matTooltipDisabled]="!estaCortado(titulo)"
         matTooltipClass="tooltip-nombre-iniciativa">{{ resumen.nombre }}</h1>
-    </div>
-    <app-menu-submodulos-iniciativa class="pagina__selector" [modulos]="resumen.modulos" [actual]="claveActual"
+      </div>
+      <app-menu-submodulos-iniciativa class="pagina__selector" [modulos]="resumen.modulos" [actual]="claveActual"
       (elegir)="irA($event)"></app-menu-submodulos-iniciativa>
-  </header>
-
-  <div class="cuerpo">
-    <div class="cuerpo__contenido">
-      <!-- Los componentes del formulario leen con-secciones con :host-context -->
-      <mat-card class="card-oas con-secciones" *ngIf="!cargando && nodo && submodulo && contexto">
-        <header class="encabezado">
-          <h2 class="encabezado__submodulo">{{ nodo.nombre }}</h2>
-          <p class="encabezado__descripcion" *ngIf="nodo.descripcion">{{ nodo.descripcion }}</p>
-        </header>
-
-        <mat-card-content class="iniciativa-contenido">
-          <div class="iniciativa-aviso" *ngIf="fueraDeFechas">
-            <h4><mat-icon inline>event_busy</mat-icon> Fuera de las fechas de formulación</h4>
-            <p class="iniciativa-texto-observacion">La formulación de iniciativas no está habilitada para la unidad de esta iniciativa en estas fechas: el submódulo está en solo lectura.</p>
-          </div>
-
-          <div class="iniciativa-aviso iniciativa-aviso--observaciones" *ngIf="conObservaciones">
-            <h4><mat-icon inline>rate_review</mat-icon> Hay observaciones sobre este submódulo</h4>
-            <p class="iniciativa-texto-observacion" *ngIf="puedeEditar">
-              Léalas en Observaciones, corrija el submódulo y guárdelo.
-            </p>
-            <button mat-button color="primary" (click)="verObservaciones()">Ver observaciones</button>
-          </div>
-
-          <div class="iniciativa-aviso iniciativa-aviso--errores" *ngIf="submodulo.errores.length">
-            <h4>
-              <mat-icon inline>error_outline</mat-icon>
-              {{ puedeEditar ? 'Pendientes para formular este submódulo' : 'Pendientes de validación de este submódulo' }} ({{ submodulo.errores.length }})
-            </h4>
-            <ul>
-              <li *ngFor="let error of submodulo.errores">{{ error.mensaje }}</li>
-            </ul>
-          </div>
-
-          <p *ngIf="contexto.soloLectura && !fueraDeFechas" class="iniciativa-ayuda">
-            <mat-icon inline>lock</mat-icon> Solo lectura: {{ motivoSoloLectura }}.
-          </p>
-
-          <div class="iniciativa-formulario">
-            <fieldset *ngIf="documentos; else formulario" class="container-border">
-              <legend class="titulo">Documentos</legend>
-              <app-tabla-documentos-iniciativa [estructura]="documentos" [datos]="datos" [contexto]="contexto"></app-tabla-documentos-iniciativa>
-            </fieldset>
-            <ng-template #formulario>
-              <app-campos-iniciativa [nodos]="nodo.hijos || []" [datos]="datos" ruta="" [contexto]="contexto" [secciones]="true"></app-campos-iniciativa>
-            </ng-template>
-          </div>
-        </mat-card-content>
-
-        <mat-card-actions class="iniciativa-acciones iniciativa-barra">
-          <button mat-raised-button color="primary" (click)="volver()">Regresar</button>
-          <button mat-stroked-button color="primary" class="boton-contorno" (click)="verObservaciones()">
-            <mat-icon>forum</mat-icon> Observaciones<span *ngIf="submodulo.observaciones.length"> ({{ submodulo.observaciones.length }})</span>
-          </button>
-          <mat-button-toggle-group *ngIf="daVeredicto" #grupo="matButtonToggleGroup" class="veredicto" aria-label="Veredicto del submódulo"
-            matTooltip="Veredicto del submódulo" [value]="veredictoActual" [disabled]="guardando">
-            <mat-button-toggle *ngFor="let veredicto of veredictos" [value]="veredicto.valor"
-              (change)="elegirVeredicto(veredicto.valor, grupo)">{{ veredicto.etiqueta }}</mat-button-toggle>
-          </mat-button-toggle-group>
-          <span class="iniciativa-espacio"></span>
-          <button mat-button color="primary" *ngIf="anterior" (click)="irA(anterior)"><mat-icon>chevron_left</mat-icon> {{ anterior.nombre }}</button>
-          <button mat-button color="primary" *ngIf="siguiente" (click)="irA(siguiente)">{{ siguiente.nombre }} <mat-icon iconPositionEnd>chevron_right</mat-icon></button>
-          <button mat-raised-button color="primary" *ngIf="puedeEditar" [disabled]="guardando || guardandoDocumentos" (click)="guardar()">
-            <mat-icon>save</mat-icon> Guardar
-          </button>
-        </mat-card-actions>
-      </mat-card>
+    </header>
+    <div class="cuerpo">
+      <div class="cuerpo__contenido">
+        <!-- Los componentes del formulario leen con-secciones con :host-context -->
+        @if (!cargando && nodo && submodulo && contexto) {
+          <mat-card class="card-oas con-secciones">
+            <header class="encabezado">
+              <h2 class="encabezado__submodulo">{{ nodo.nombre }}</h2>
+              @if (nodo.descripcion) {
+                <p class="encabezado__descripcion">{{ nodo.descripcion }}</p>
+              }
+            </header>
+            <mat-card-content class="iniciativa-contenido">
+              @if (fueraDeFechas) {
+                <div class="iniciativa-aviso">
+                  <h4><mat-icon inline>event_busy</mat-icon> Fuera de las fechas de formulación</h4>
+                  <p class="iniciativa-texto-observacion">La formulación de iniciativas no está habilitada para la unidad de esta iniciativa en estas fechas: el submódulo está en solo lectura.</p>
+                </div>
+              }
+              @if (conObservaciones) {
+                <div class="iniciativa-aviso iniciativa-aviso--observaciones">
+                  <h4><mat-icon inline>rate_review</mat-icon> Hay observaciones sobre este submódulo</h4>
+                  @if (puedeEditar) {
+                    <p class="iniciativa-texto-observacion">
+                      Léalas en Observaciones, corrija el submódulo y guárdelo.
+                    </p>
+                  }
+                  <button mat-button color="primary" (click)="verObservaciones()">Ver observaciones</button>
+                </div>
+              }
+              @if (submodulo.errores.length) {
+                <div class="iniciativa-aviso iniciativa-aviso--errores">
+                  <h4>
+                    <mat-icon inline>error_outline</mat-icon>
+                    {{ puedeEditar ? 'Pendientes para formular este submódulo' : 'Pendientes de validación de este submódulo' }} ({{ submodulo.errores.length }})
+                  </h4>
+                  <ul>
+                    @for (error of submodulo.errores; track error) {
+                      <li>{{ error.mensaje }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+              @if (contexto.soloLectura && !fueraDeFechas) {
+                <p class="iniciativa-ayuda">
+                  <mat-icon inline>lock</mat-icon> Solo lectura: {{ motivoSoloLectura }}.
+                </p>
+              }
+              <div class="iniciativa-formulario">
+                @if (documentos) {
+                  <fieldset class="container-border">
+                    <legend class="titulo">Documentos</legend>
+                    <app-tabla-documentos-iniciativa [estructura]="documentos" [datos]="datos" [contexto]="contexto"></app-tabla-documentos-iniciativa>
+                  </fieldset>
+                } @else {
+                  <app-campos-iniciativa [nodos]="nodo.hijos || []" [datos]="datos" ruta="" [contexto]="contexto" [secciones]="true"></app-campos-iniciativa>
+                }
+              </div>
+            </mat-card-content>
+            <mat-card-actions class="iniciativa-acciones iniciativa-barra">
+              <button mat-raised-button color="primary" (click)="volver()">Regresar</button>
+              <button mat-stroked-button color="primary" class="boton-contorno" (click)="verObservaciones()">
+                <mat-icon>forum</mat-icon> Observaciones@if (submodulo.observaciones.length) {
+                <span> ({{ submodulo.observaciones.length }})</span>
+              }
+            </button>
+            @if (daVeredicto) {
+              <mat-button-toggle-group #grupo="matButtonToggleGroup" class="veredicto" aria-label="Veredicto del submódulo"
+                matTooltip="Veredicto del submódulo" [value]="veredictoActual" [disabled]="guardando">
+                @for (veredicto of veredictos; track veredicto) {
+                  <mat-button-toggle [value]="veredicto.valor"
+                  (change)="elegirVeredicto(veredicto.valor, grupo)">{{ veredicto.etiqueta }}</mat-button-toggle>
+                }
+              </mat-button-toggle-group>
+            }
+            <span class="iniciativa-espacio"></span>
+            @if (anterior) {
+              <button mat-button color="primary" (click)="irA(anterior)"><mat-icon>chevron_left</mat-icon> {{ anterior.nombre }}</button>
+            }
+            @if (siguiente) {
+              <button mat-button color="primary" (click)="irA(siguiente)">{{ siguiente.nombre }} <mat-icon iconPositionEnd>chevron_right</mat-icon></button>
+            }
+            @if (puedeEditar) {
+              <button mat-raised-button color="primary" [disabled]="guardando || guardandoDocumentos" (click)="guardar()">
+                <mat-icon>save</mat-icon> Guardar
+              </button>
+            }
+          </mat-card-actions>
+        </mat-card>
+      }
     </div>
   </div>
 </div>
+}

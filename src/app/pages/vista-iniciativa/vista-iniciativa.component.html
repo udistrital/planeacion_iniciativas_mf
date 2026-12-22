@@ -1,93 +1,107 @@
-<mat-card class="card-oas" *ngIf="resumen">
-  <mat-card-header>
-    <mat-card-title>{{ resumen.nombre }}</mat-card-title>
-  </mat-card-header>
-
-  <mat-card-content>
-    <u class="textGuide">
-      En esta sección usted podrá formular o revisar, según su rol y el estado de la iniciativa, cada submódulo y consultar sus observaciones.
-    </u>
-  </mat-card-content>
-
-  <mat-card-content>
-    <div class="estado-general">
-      <span class="estado-general__titulo">Estado general</span>
-      <span class="estado-general__valor">{{ resumen.estado.nombre }}</span>
-    </div>
-
-    <div class="aviso-rojo" *ngIf="resumen.motivo_rechazo" role="status">
-      <p class="aviso-rojo__mensaje"><mat-icon inline>block</mat-icon> La OAP rechazó la iniciativa. Motivo:</p>
-      <p class="rechazo__motivo">{{ resumen.motivo_rechazo }}</p>
-    </div>
-
-    <div class="aviso-rojo" *ngIf="porAtender" role="status">
-      <p class="aviso-rojo__mensaje"><mat-icon inline>error_outline</mat-icon> {{ mensajePorAtender }}</p>
-      <p class="aviso-rojo__ayuda">Revise los submódulos en estado «Con observaciones» y lea sus observaciones en el ícono Ver observaciones.</p>
-    </div>
-
-    <div class="mat-elevation-z8 tabla-contenedor">
-      <h3 class="componentes-titulo">Componentes para la formulación de la iniciativa</h3>
-      <div class="table-responsive">
-        <table *ngFor="let modulo of resumen.modulos; trackBy: porClave" class="componentes" [attr.aria-label]="modulo.nombre">
-          <colgroup>
-            <col />
-            <col class="componentes__col-estado" />
-            <col class="componentes__col-acciones" />
-          </colgroup>
-          <thead>
-            <tr class="componentes__encabezado">
-              <th scope="col" class="componentes__nombre">{{ modulo.nombre }}</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let submodulo of modulo.submodulos" class="componentes__submodulo">
-              <td class="componentes__nombre">{{ submodulo.nombre }}</td>
-              <td>
-                <span class="iniciativa-estado">
-                  <span class="iniciativa-estado__punto" [style.background-color]="submodulo.estado.color" aria-hidden="true"></span>
-                  {{ submodulo.estado.nombre }}
-                </span>
-              </td>
-              <td class="componentes__acciones">
-                <ng-container *ngIf="accionDe(submodulo) as accion">
-                  <button mat-icon-button [matTooltip]="accion.etiqueta" [attr.aria-label]="accion.etiqueta + ' ' + submodulo.nombre"
-                    (click)="abrir(submodulo)">
-                    <mat-icon>{{ accion.icono }}</mat-icon>
-                  </button>
-                </ng-container>
-                <!-- El tooltip va en un span porque un botón deshabilitado no lo muestra. -->
-                <span [matTooltip]="textoObservaciones(submodulo)">
-                  <button mat-icon-button [attr.aria-label]="textoObservaciones(submodulo) + ' de ' + submodulo.nombre"
-                    [disabled]="!puedeAbrirObservaciones(submodulo) || consultandoObservaciones === submodulo.clave"
-                    (click)="verObservaciones(submodulo)">
-                    <mat-icon>forum</mat-icon>
-                  </button>
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+@if (resumen) {
+  <mat-card class="card-oas">
+    <mat-card-header>
+      <mat-card-title>{{ resumen.nombre }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <u class="textGuide">
+        En esta sección usted podrá formular o revisar, según su rol y el estado de la iniciativa, cada submódulo y consultar sus observaciones.
+      </u>
+    </mat-card-content>
+    <mat-card-content>
+      <div class="estado-general">
+        <span class="estado-general__titulo">Estado general</span>
+        <span class="estado-general__valor">{{ resumen.estado.nombre }}</span>
+      </div>
+      @if (resumen.motivo_rechazo) {
+        <div class="aviso-rojo" role="status">
+          <p class="aviso-rojo__mensaje"><mat-icon inline>block</mat-icon> La OAP rechazó la iniciativa. Motivo:</p>
+          <p class="rechazo__motivo">{{ resumen.motivo_rechazo }}</p>
+        </div>
+      }
+      @if (porAtender) {
+        <div class="aviso-rojo" role="status">
+          <p class="aviso-rojo__mensaje"><mat-icon inline>error_outline</mat-icon> {{ mensajePorAtender }}</p>
+          <p class="aviso-rojo__ayuda">Revise los submódulos en estado «Con observaciones» y lea sus observaciones en el ícono Ver observaciones.</p>
+        </div>
+      }
+      <div class="mat-elevation-z8 tabla-contenedor">
+        <h3 class="componentes-titulo">Componentes para la formulación de la iniciativa</h3>
+        <div class="table-responsive">
+          @for (modulo of resumen.modulos; track porClave($index, modulo)) {
+            <table class="componentes" [attr.aria-label]="modulo.nombre">
+              <colgroup>
+              <col />
+              <col class="componentes__col-estado" />
+              <col class="componentes__col-acciones" />
+            </colgroup>
+            <thead>
+              <tr class="componentes__encabezado">
+                <th scope="col" class="componentes__nombre">{{ modulo.nombre }}</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (submodulo of modulo.submodulos; track submodulo) {
+                <tr class="componentes__submodulo">
+                  <td class="componentes__nombre">{{ submodulo.nombre }}</td>
+                  <td>
+                    <span class="iniciativa-estado">
+                      <span class="iniciativa-estado__punto" [style.background-color]="submodulo.estado.color" aria-hidden="true"></span>
+                      {{ submodulo.estado.nombre }}
+                    </span>
+                  </td>
+                  <td class="componentes__acciones">
+                    @if (accionDe(submodulo); as accion) {
+                      <button mat-icon-button [matTooltip]="accion.etiqueta" [attr.aria-label]="accion.etiqueta + ' ' + submodulo.nombre"
+                        (click)="abrir(submodulo)">
+                        <mat-icon>{{ accion.icono }}</mat-icon>
+                      </button>
+                    }
+                    <!-- El tooltip va en un span porque un botón deshabilitado no lo muestra. -->
+                    <span [matTooltip]="textoObservaciones(submodulo)">
+                      <button mat-icon-button [attr.aria-label]="textoObservaciones(submodulo) + ' de ' + submodulo.nombre"
+                        [disabled]="!puedeAbrirObservaciones(submodulo) || consultandoObservaciones === submodulo.clave"
+                        (click)="verObservaciones(submodulo)">
+                        <mat-icon>forum</mat-icon>
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       </div>
     </div>
   </mat-card-content>
-
   <mat-card-actions class="barra-acciones">
     <button mat-raised-button color="primary" (click)="volver()">Regresar</button>
     <div class="avisos">
-      <span class="ayuda" *ngIf="resumen.fuera_de_fechas">
-        La formulación de iniciativas no está habilitada para la unidad de esta iniciativa en estas fechas: puede consultarla, pero no modificarla ni cambiar su estado.
-      </span>
-      <ng-container *ngFor="let accion of accionesDelUsuario">
-        <span class="ayuda" *ngIf="motivoVisible(accion) as motivo">{{ motivo }}</span>
-      </ng-container>
+      @if (resumen.fuera_de_fechas) {
+        <span class="ayuda">
+          La formulación de iniciativas no está habilitada para la unidad de esta iniciativa en estas fechas: puede consultarla, pero no modificarla ni cambiar su estado.
+        </span>
+      }
+      @for (accion of accionesDelUsuario; track accion) {
+        @if (motivoVisible(accion); as motivo) {
+          <span class="ayuda">{{ motivo }}</span>
+        }
+      }
     </div>
-    <div class="botones" *ngIf="accionesDelUsuario.length || resumen.permisos.ver_reporte">
-      <button *ngIf="resumen.permisos.ver_reporte" mat-raised-button color="primary" [disabled]="abriendoReporte"
-        (click)="verReporte()">{{ abriendoReporte ? 'Abriendo el reporte…' : 'Ver reporte' }}</button>
-      <button *ngFor="let accion of accionesDelUsuario" mat-raised-button color="primary"
-        [disabled]="procesando || !accion.habilitada" (click)="ejecutar(accion.accion)">{{ acciones[accion.accion].etiqueta }}</button>
-    </div>
+    @if (accionesDelUsuario.length || resumen.permisos.ver_reporte) {
+      <div class="botones">
+        @if (resumen.permisos.ver_reporte) {
+          <button mat-raised-button color="primary" [disabled]="abriendoReporte"
+          (click)="verReporte()">{{ abriendoReporte ? 'Abriendo el reporte…' : 'Ver reporte' }}</button>
+        }
+        @for (accion of accionesDelUsuario; track accion) {
+          <button mat-raised-button color="primary"
+          [disabled]="procesando || !accion.habilitada" (click)="ejecutar(accion.accion)">{{ acciones[accion.accion].etiqueta }}</button>
+        }
+      </div>
+    }
   </mat-card-actions>
 </mat-card>
+}

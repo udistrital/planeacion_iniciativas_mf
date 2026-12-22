@@ -30,9 +30,10 @@ const ESPERA_REDIMENSION_MS = 300;
  * haciendo clic fuera del modal.
  */
 @Component({
-  selector: 'app-visor-documento-iniciativa',
-  templateUrl: './visor-documento-iniciativa.component.html',
-  styleUrls: ['./visor-documento-iniciativa.component.scss'],
+    selector: 'app-visor-documento-iniciativa',
+    templateUrl: './visor-documento-iniciativa.component.html',
+    styleUrls: ['./visor-documento-iniciativa.component.scss'],
+    standalone: false
 })
 export class VisorDocumentoIniciativaComponent implements OnInit, OnDestroy {
   urlSegura: SafeResourceUrl | null = null;

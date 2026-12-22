@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { APP_BASE_HREF } from '@angular/common';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { RouterModule, Routes, provideRouter } from '@angular/router';
-import { getSingleSpaExtraProviders } from 'single-spa-angular';
+import { provideSingleSpa } from 'single-spa-angular';
 import { EmptyRouteComponent } from './empty-route/empty-route.component';
 import { ListadoIniciativasComponent } from './pages/listado-iniciativas/listado-iniciativas.component';
 import { SubmoduloIniciativaComponent } from './pages/submodulo-iniciativa/submodulo-iniciativa.component';
@@ -21,7 +21,7 @@ const routes: Routes = [
   providers: [
     provideRouter(routes),
     { provide: APP_BASE_HREF, useValue: '/iniciativas/' },
-    getSingleSpaExtraProviders(),
+    provideSingleSpa(),
     provideHttpClient(withFetch()),
   ],
 })
