@@ -42,9 +42,10 @@ export interface Sugerencias {
  * Emite el código del elemento.
  */
 @Component({
-  selector: 'app-campo-catalogo-iniciativa',
-  templateUrl: './campo-catalogo-iniciativa.component.html',
-  styleUrls: ['./campo-catalogo-iniciativa.component.scss'],
+    selector: 'app-campo-catalogo-iniciativa',
+    templateUrl: './campo-catalogo-iniciativa.component.html',
+    styleUrls: ['./campo-catalogo-iniciativa.component.scss'],
+    standalone: false
 })
 export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDestroy {
   @Input() nodo!: NodoDefinicion;

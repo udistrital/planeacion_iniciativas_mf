@@ -75,9 +75,10 @@ interface Pantalla {
  * con los permisos nuevos.
  */
 @Component({
-  selector: 'app-submodulo-iniciativa',
-  templateUrl: './submodulo-iniciativa.component.html',
-  styleUrls: ['./submodulo-iniciativa.component.scss'],
+    selector: 'app-submodulo-iniciativa',
+    templateUrl: './submodulo-iniciativa.component.html',
+    styleUrls: ['./submodulo-iniciativa.component.scss'],
+    standalone: false
 })
 export class SubmoduloIniciativaComponent implements OnInit, OnDestroy {
   readonly veredictos = VEREDICTOS;

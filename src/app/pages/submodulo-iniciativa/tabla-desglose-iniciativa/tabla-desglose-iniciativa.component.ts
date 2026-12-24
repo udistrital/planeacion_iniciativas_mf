@@ -53,9 +53,10 @@ const ANCHO = { numero: 48, origen: 260, columna: 220, numerica: 130, acciones: 
  * elemento y se eliminan con su caneca, en la columna Acciones.
  */
 @Component({
-  selector: 'app-tabla-desglose-iniciativa',
-  templateUrl: './tabla-desglose-iniciativa.component.html',
-  styleUrls: ['./tabla-desglose-iniciativa.component.scss'],
+    selector: 'app-tabla-desglose-iniciativa',
+    templateUrl: './tabla-desglose-iniciativa.component.html',
+    styleUrls: ['./tabla-desglose-iniciativa.component.scss'],
+    standalone: false
 })
 export class TablaDesgloseIniciativaComponent implements OnChanges {
   @Input() nodo!: NodoDefinicion;

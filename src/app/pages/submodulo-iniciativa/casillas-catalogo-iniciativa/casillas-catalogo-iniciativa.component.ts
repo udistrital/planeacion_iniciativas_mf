@@ -33,10 +33,11 @@ import { seVe } from '../../utils/scroll.utils';
  * con Escape o si el campo deja de verse al desplazar la página.
  */
 @Component({
-  selector: 'app-casillas-catalogo-iniciativa',
-  templateUrl: './casillas-catalogo-iniciativa.component.html',
-  styleUrls: ['./casillas-catalogo-iniciativa.component.scss'],
-  providers: [{ provide: MAT_OPTION_PARENT_COMPONENT, useValue: { multiple: true } }],
+    selector: 'app-casillas-catalogo-iniciativa',
+    templateUrl: './casillas-catalogo-iniciativa.component.html',
+    styleUrls: ['./casillas-catalogo-iniciativa.component.scss'],
+    providers: [{ provide: MAT_OPTION_PARENT_COMPONENT, useValue: { multiple: true } }],
+    standalone: false
 })
 export class CasillasCatalogoIniciativaComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() nodo!: NodoDefinicion;

@@ -6,9 +6,10 @@ import { rutaCampo } from '../../utils/rutas.utils';
 
 /** Matriz numérica (p. ej. población por grupo de edad y característica) con totales. */
 @Component({
-  selector: 'app-campo-matriz-iniciativa',
-  templateUrl: './campo-matriz-iniciativa.component.html',
-  styleUrls: ['./campo-matriz-iniciativa.component.scss'],
+    selector: 'app-campo-matriz-iniciativa',
+    templateUrl: './campo-matriz-iniciativa.component.html',
+    styleUrls: ['./campo-matriz-iniciativa.component.scss'],
+    standalone: false
 })
 export class CampoMatrizIniciativaComponent implements OnChanges {
   @Input() nodo!: NodoDefinicion;

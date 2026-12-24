@@ -146,7 +146,7 @@ planeacion-iniciativas-mf,
 
   // Botones: el texto del botón lleno va en blanco y los íconos conservan su tamaño
   .mat-mdc-raised-button.mat-primary:not(:disabled) {
-    --mdc-protected-button-label-text-color: #fff;
+    --mat-button-protected-label-text-color: #fff;
     --mat-mdc-button-persistent-ripple-color: #fff;
   }
 
@@ -211,19 +211,19 @@ planeacion-iniciativas-mf,
   }
 
   .mat-mdc-form-field {
-    --mdc-filled-text-field-disabled-container-color: #fff;
-    --mdc-filled-text-field-disabled-input-text-color: #333;
+    --mat-form-field-filled-disabled-container-color: #fff;
+    --mat-form-field-filled-disabled-input-text-color: #333;
   }
 
   // Con error, el campo va en vino como el resto del formulario
   .mat-mdc-form-field {
-    --mdc-filled-text-field-error-active-indicator-color: var(--primary);
-    --mdc-filled-text-field-error-focus-active-indicator-color: var(--primary);
-    --mdc-filled-text-field-error-hover-active-indicator-color: var(--primary);
-    --mdc-filled-text-field-error-label-text-color: var(--primary);
-    --mdc-filled-text-field-error-focus-label-text-color: var(--primary);
-    --mdc-filled-text-field-error-hover-label-text-color: var(--primary);
-    --mdc-filled-text-field-error-caret-color: var(--primary);
+    --mat-form-field-filled-error-active-indicator-color: var(--primary);
+    --mat-form-field-filled-error-focus-active-indicator-color: var(--primary);
+    --mat-form-field-filled-error-hover-active-indicator-color: var(--primary);
+    --mat-form-field-filled-error-label-text-color: var(--primary);
+    --mat-form-field-filled-error-focus-label-text-color: var(--primary);
+    --mat-form-field-filled-error-hover-label-text-color: var(--primary);
+    --mat-form-field-filled-error-caret-color: var(--primary);
   }
 
   .mat-mdc-form-field-hint-wrapper,
@@ -238,7 +238,7 @@ planeacion-iniciativas-mf,
 
   // Casillas: sin marcar, blancas con el borde gris (Material las deja transparentes); marcadas, en vino
   .mat-mdc-checkbox.mat-primary {
-    --mdc-checkbox-selected-checkmark-color: #fff;
+    --mat-checkbox-selected-checkmark-color: #fff;
 
     // La zona de clic (28px) sobresale de la casilla (18px) sin ocupar espacio
     .mdc-checkbox {

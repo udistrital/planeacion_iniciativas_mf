@@ -20,9 +20,10 @@ import { esEspejoTraido, textoTraido } from '../../utils/traidos.utils';
  * pliegan: empiezan todos plegados y solo uno queda abierto.
  */
 @Component({
-  selector: 'app-campos-iniciativa',
-  templateUrl: './campos-iniciativa.component.html',
-  styleUrls: ['./campos-iniciativa.component.scss'],
+    selector: 'app-campos-iniciativa',
+    templateUrl: './campos-iniciativa.component.html',
+    styleUrls: ['./campos-iniciativa.component.scss'],
+    standalone: false
 })
 export class CamposIniciativaComponent implements OnChanges {
   @Input() nodos: NodoDefinicion[] = [];

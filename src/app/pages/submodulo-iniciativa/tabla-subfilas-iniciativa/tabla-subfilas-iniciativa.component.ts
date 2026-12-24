@@ -18,9 +18,10 @@ const ANCHO = { numero: 48, origen: 220, subfila: 130, columna: 120, minimo: 560
  * tiene una columna dice N/A. Las filas salen del origen: aquí no se agregan ni se eliminan.
  */
 @Component({
-  selector: 'app-tabla-subfilas-iniciativa',
-  templateUrl: './tabla-subfilas-iniciativa.component.html',
-  styleUrls: ['./tabla-subfilas-iniciativa.component.scss'],
+    selector: 'app-tabla-subfilas-iniciativa',
+    templateUrl: './tabla-subfilas-iniciativa.component.html',
+    styleUrls: ['./tabla-subfilas-iniciativa.component.scss'],
+    standalone: false
 })
 export class TablaSubfilasIniciativaComponent implements OnChanges {
   @Input() nodo!: NodoDefinicion;

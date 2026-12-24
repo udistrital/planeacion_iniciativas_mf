@@ -22,9 +22,10 @@ const ANCHO = { numero: 48, texto: 200, numerica: 120, minimo: 560 };
  * Cadena de valor, con el total. Aquí no se escribe nada; el submódulo se guarda para formularlo.
  */
 @Component({
-  selector: 'app-tabla-traida-iniciativa',
-  templateUrl: './tabla-traida-iniciativa.component.html',
-  styleUrls: ['./tabla-traida-iniciativa.component.scss'],
+    selector: 'app-tabla-traida-iniciativa',
+    templateUrl: './tabla-traida-iniciativa.component.html',
+    styleUrls: ['./tabla-traida-iniciativa.component.scss'],
+    standalone: false
 })
 export class TablaTraidaIniciativaComponent implements OnChanges {
   @Input() nodo!: NodoDefinicion;
