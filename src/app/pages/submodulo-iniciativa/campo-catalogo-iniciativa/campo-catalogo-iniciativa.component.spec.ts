@@ -1,4 +1,3 @@
-import { OverlayContainer } from '@angular/cdk/overlay';
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -50,8 +49,9 @@ describe('CampoCatalogoIniciativaComponent', () => {
     fixture.detectChanges();
   }
 
+  /** Opciones de la lista abierta. Material la abre como popover junto al campo, fuera del OverlayContainer. */
   const opciones = () =>
-    Array.from(TestBed.inject(OverlayContainer).getContainerElement().querySelectorAll('mat-option')).map((o) =>
+    Array.from(document.querySelectorAll('.mat-mdc-autocomplete-panel mat-option')).map((o) =>
       o.textContent.replace(/\s+/g, ' ').trim(),
     );
 

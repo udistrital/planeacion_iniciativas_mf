@@ -60,12 +60,28 @@
 </p>
 
 <!-- Campos de la fila seleccionada -->
+<<<<<<< Updated upstream
 <ng-container *ngIf="filas.length">
   <section *ngIf="seleccionada; else sinSeleccion" #formulario class="iniciativa-fila">
     <div class="iniciativa-fila__titulo">
       <div class="iniciativa-fila__nombre">
         <strong>{{ etiqueta }} {{ posicionSeleccionada + 1 }}<ng-container *ngIf="resumenDe(seleccionada) as resumen">: {{ resumen }}</ng-container></strong>
         <small *ngIf="!contexto.soloLectura">Los cambios se guardan con el botón Guardar del submódulo.</small>
+=======
+@if (filas.length) {
+  @if (seleccionada) {
+    <section #formulario class="iniciativa-fila">
+      <div class="iniciativa-fila__titulo">
+        <div class="iniciativa-fila__nombre">
+          <strong>{{ etiqueta }} {{ posicionSeleccionada + 1 }}@if (resumenDe(seleccionada); as resumen) {: {{ resumen }}}</strong>
+          @if (!contexto.soloLectura) {
+            <small>Los cambios se guardan con el botón Guardar del submódulo.</small>
+          }
+        </div>
+        <button mat-icon-button color="primary" type="button" (click)="cerrar()" matTooltip="Cerrar" aria-label="Cerrar">
+          <mat-icon>close</mat-icon>
+        </button>
+>>>>>>> Stashed changes
       </div>
       <button mat-icon-button color="primary" type="button" (click)="cerrar()" matTooltip="Cerrar" aria-label="Cerrar">
         <mat-icon>close</mat-icon>

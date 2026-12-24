@@ -1,5 +1,4 @@
-import { ScrollDispatcher } from '@angular/cdk/scrolling';
-import { Component, ElementRef, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, Injector, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -112,13 +111,12 @@ export class SubmoduloIniciativaComponent implements OnInit, OnDestroy {
     private dialogo: MatDialog,
     private gestor: GestorDocumentalService,
     private elemento: ElementRef<HTMLElement>,
-    private despachadorScroll: ScrollDispatcher,
-    private zona: NgZone,
+    private injector: Injector,
   ) {}
 
   async ngOnInit(): Promise<void> {
     // Las listas (catálogos, selects) siguen a su campo al bajar por el formulario.
-    this.quitarContenedorConScroll = registrarContenedorConScroll(this.elemento.nativeElement, this.despachadorScroll, this.zona);
+    this.quitarContenedorConScroll = registrarContenedorConScroll(this.elemento.nativeElement, this.injector);
     this.usuario = (await firstValueFrom(this.servicio.actor())).usuario;
     // La misma instancia se reutiliza al pasar al submódulo anterior o siguiente.
     this.ruta.paramMap.pipe(takeUntil(this.destruir$)).subscribe((parametros) => {

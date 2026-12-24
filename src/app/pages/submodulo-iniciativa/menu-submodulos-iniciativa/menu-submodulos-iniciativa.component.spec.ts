@@ -1,4 +1,3 @@
-import { OverlayContainer } from '@angular/cdk/overlay';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -71,7 +70,8 @@ describe('MenuSubmodulosIniciativaComponent (selector de submódulos)', () => {
     await montar('necesidades');
     (fixture.nativeElement.querySelector('.mat-mdc-select-trigger') as HTMLElement).click();
     fixture.detectChanges();
-    const panel = TestBed.inject(OverlayContainer).getContainerElement();
+    // Material abre la lista como popover junto al selector, fuera del OverlayContainer.
+    const panel = document.querySelector('.mat-mdc-select-panel');
 
     expect(textos(panel, '.mat-mdc-optgroup-label')).toEqual(['Identificación', 'Preparación']);
     expect(textos(panel, '.mat-mdc-optgroup:nth-of-type(2) .opcion__nombre')).toEqual(['Necesidades', 'Riesgos']);
