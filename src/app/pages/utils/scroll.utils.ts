@@ -1,4 +1,4 @@
-import { ElementRef, NgZone } from '@angular/core';
+import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
 
 /**
@@ -11,13 +11,18 @@ import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
  * para que las listas sigan a su campo como en una página normal. Devuelve la función que lo
  * quita del registro (al destruir la pantalla). Si no hay contenedor, o ya estaba registrado,
  * no hace nada.
+ *
+ * `injector` es el de la pantalla. CdkScrollable toma con inject() el elemento que se desplaza y
+ * lo demás que usa, así que se crea en un injector hijo del de la pantalla que le da el contenedor
+ * como su ElementRef.
  */
-export function registrarContenedorConScroll(elemento: HTMLElement, despachador: ScrollDispatcher, zona: NgZone): () => void {
+export function registrarContenedorConScroll(elemento: HTMLElement, injector: Injector): () => void {
   const contenedor = contenedorConScroll(elemento);
-  if (!contenedor || yaRegistrado(contenedor, despachador)) {
+  if (!contenedor || yaRegistrado(contenedor, injector.get(ScrollDispatcher))) {
     return () => {};
   }
-  const desplazable = new CdkScrollable(new ElementRef(contenedor), despachador, zona);
+  const conContenedor = Injector.create({ providers: [{ provide: ElementRef, useValue: new ElementRef(contenedor) }], parent: injector });
+  const desplazable = runInInjectionContext(conContenedor, () => new CdkScrollable());
   desplazable.ngOnInit();
   return () => desplazable.ngOnDestroy();
 }

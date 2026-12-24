@@ -97,9 +97,7 @@
     <section #formulario class="iniciativa-fila">
       <div class="iniciativa-fila__titulo">
         <div class="iniciativa-fila__nombre">
-          <strong>{{ etiqueta }} {{ posicionSeleccionada + 1 }}@if (resumenDe(seleccionada); as resumen) {
-            : {{ resumen }}
-          }</strong>
+          <strong>{{ etiqueta }} {{ posicionSeleccionada + 1 }}@if (resumenDe(seleccionada); as resumen) {: {{ resumen }}}</strong>
           @if (!contexto.soloLectura) {
             <small>Los cambios se guardan con el botón Guardar del submódulo.</small>
           }

@@ -1,10 +1,20 @@
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
-import { NgZone } from '@angular/core';
+import { Component, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { contenedorConScroll, registrarContenedorConScroll, seVe } from './scroll.utils';
 
+/** Pantalla vacía: da el injector de un componente, como el de la pantalla del submódulo. */
+@Component({ template: '' })
+class PantallaDePrueba {}
+
 describe('scroll.utils', () => {
   let raiz: HTMLElement;
+
+  beforeEach(() => TestBed.configureTestingModule({ imports: [PantallaDePrueba] }));
+
+  function injectorDePantalla(): Injector {
+    return TestBed.createComponent(PantallaDePrueba).componentRef.injector;
+  }
 
   /** Como en SISGPLAN: un contenedor fijo con scroll (.main-container) y la pantalla dentro. */
   function armar(): { contenedor: HTMLElement; pantalla: HTMLElement } {
@@ -29,12 +39,12 @@ describe('scroll.utils', () => {
   it('registra el contenedor en el ScrollDispatcher una sola vez y lo quita al salir', () => {
     const { contenedor, pantalla } = armar();
     const despachador = TestBed.inject(ScrollDispatcher);
-    const zona = TestBed.inject(NgZone);
+    const injector = injectorDePantalla();
     const registrados = () =>
       Array.from(despachador.scrollContainers.keys()).filter((d) => d.getElementRef().nativeElement === contenedor).length;
 
-    const quitar = registrarContenedorConScroll(pantalla, despachador, zona);
-    const quitarOtraVez = registrarContenedorConScroll(pantalla, despachador, zona);
+    const quitar = registrarContenedorConScroll(pantalla, injector);
+    const quitarOtraVez = registrarContenedorConScroll(pantalla, injector);
     expect(registrados()).toBe(1);
     expect(despachador.getAncestorScrollContainers(pantalla).length).toBe(1);
 
@@ -42,6 +52,22 @@ describe('scroll.utils', () => {
     expect(registrados()).toBe(1);
     quitar();
     expect(registrados()).toBe(0);
+  });
+
+  it('avisa al ScrollDispatcher cuando el contenedor se desplaza, para que las listas sigan a su campo', () => {
+    const { contenedor, pantalla } = armar();
+    const despachador = TestBed.inject(ScrollDispatcher);
+    const avisos: HTMLElement[] = [];
+    const suscripcion = despachador.scrolled(0).subscribe((desplazable) => desplazable && avisos.push(desplazable.getElementRef().nativeElement));
+    const quitar = registrarContenedorConScroll(pantalla, injectorDePantalla());
+
+    contenedor.dispatchEvent(new Event('scroll'));
+    expect(avisos).toEqual([contenedor]);
+
+    quitar();
+    contenedor.dispatchEvent(new Event('scroll'));
+    expect(avisos.length).toBe(1);
+    suscripcion.unsubscribe();
   });
 
   it('un elemento no se ve si algo lo tapa o si quedó fuera del área visible', () => {
