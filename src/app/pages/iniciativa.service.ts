@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { defer, Observable } from 'rxjs';
+import { defer, Observable, Subject } from 'rxjs';
 import { map, shareReplay, switchMap, take, tap } from 'rxjs/operators';
 import { Dependencia } from 'src/app/@core/models/dependencia';
 import { DataRequest } from 'src/app/@core/models/dataRequest';
@@ -36,6 +36,11 @@ export class IniciativaService {
   private readonly base = 'iniciativa-proyecto-inversion';
   private readonly catalogos = new Map<string, Observable<ItemCatalogo[]>>();
   private readonly nombresCatalogo = new Map<string, Map<string, string>>();
+  /**
+   * Nombre de cada catálogo que termina de cargar. Los campos que no pudieron cargarlo lo toman cuando
+   * se reintenta desde otro.
+   */
+  readonly catalogoCargado$ = new Subject<string>();
   /** El usuario de la sesión; se lee una vez. */
   private readonly actor$: Observable<Actor> = defer(() =>
     Promise.all([this.autenticacion.getRoles(), this.autenticacion.getDocumento()]),
@@ -131,7 +136,10 @@ export class IniciativaService {
   catalogo(nombre: string): Observable<ItemCatalogo[]> {
     if (!this.catalogos.has(nombre)) {
       const peticion = this.obtener<ItemCatalogo[]>(`${this.base}/catalogos/${nombre}`).pipe(
-        tap((items) => this.nombresCatalogo.set(nombre, new Map(items.map((item) => [item.codigo, item.nombre])))),
+        tap((items) => {
+          this.nombresCatalogo.set(nombre, new Map(items.map((item) => [item.codigo, item.nombre])));
+          this.catalogoCargado$.next(nombre);
+        }),
         shareReplay(1),
       );
       this.catalogos.set(nombre, peticion);

@@ -1,12 +1,15 @@
 @if (!enCelda) {
-  <mat-form-field appearance="fill" class="iniciativa-campo" [class.iniciativa-campo--sin-etiqueta]="!conEtiqueta">
+  <mat-form-field appearance="fill" class="iniciativa-campo" [floatLabel]="errorDeCarga ? 'always' : 'auto'" [class.iniciativa-campo--sin-etiqueta]="!conEtiqueta">
     @if (conEtiqueta) {
       <mat-label>{{ nodo.nombre }}</mat-label>
     }
-    <input matInput [formControl]="control" [matAutocomplete]="sugerencias" #disparador="matAutocompleteTrigger"
-      (click)="abrir(disparador)" (blur)="alSalir()" [required]="nodo.dato.required" [placeholder]="textoGuia"
+    <input #entrada matInput [class.oculto]="errorDeCarga" [formControl]="control" [matAutocomplete]="sugerencias" #disparador="matAutocompleteTrigger"
+      (click)="abrir(disparador)" (focus)="alEntrar()" (blur)="alSalir()" [required]="nodo.dato.required" [placeholder]="textoGuia"
       [attr.aria-label]="conEtiqueta ? null : nodo.nombre">
-    <mat-icon matSuffix class="flecha" [class.flecha--deshabilitada]="deshabilitado" (click)="abrir(disparador)"
+    @if (errorDeCarga) {
+      <ng-container [ngTemplateOutlet]="aviso"></ng-container>
+    }
+    <mat-icon matSuffix class="flecha" [class.flecha--deshabilitada]="deshabilitado || errorDeCarga" (click)="abrir(disparador)"
     aria-hidden="true">arrow_drop_down</mat-icon>
     @if (cargando) {
       <mat-hint>Cargando catálogo…</mat-hint>
@@ -19,11 +22,14 @@
     }
   </mat-form-field>
 } @else {
-  <span class="celda-catalogo-caja">
-    <input class="celda-catalogo" [formControl]="control" [matAutocomplete]="sugerencias" #disparadorCelda="matAutocompleteTrigger"
-      (click)="abrir(disparadorCelda)" (blur)="alSalir()" [placeholder]="cargando ? 'Cargando…' : (faltaPadre ? 'Elija primero el anterior' : 'Seleccione')"
+  <!-- La caja es el origen de la lista: la flecha queda dentro del campo, y un clic en ella no cuenta como un clic afuera -->
+  <span class="celda-catalogo-caja" matAutocompleteOrigin #caja="matAutocompleteOrigin">
+    <input #entrada class="celda-catalogo" [class.oculto]="errorDeCarga" [formControl]="control" [matAutocomplete]="sugerencias" [matAutocompleteConnectedTo]="caja" #disparadorCelda="matAutocompleteTrigger"
+      (click)="abrir(disparadorCelda)" (focus)="alEntrar()" (blur)="alSalir()" [placeholder]="textoGuia"
       [attr.aria-label]="etiquetaCelda || nodo.nombre" [matTooltip]="detalleElegido">
-    @if (!deshabilitado) {
+    @if (errorDeCarga) {
+      <ng-container [ngTemplateOutlet]="aviso"></ng-container>
+    } @else if (!deshabilitado) {
       <mat-icon class="flecha flecha--celda" (click)="abrir(disparadorCelda)" aria-hidden="true">arrow_drop_down</mat-icon>
     }
   </span>
@@ -32,6 +38,15 @@
   <p class="detalle-elegido">{{ descripcionElegida }}</p>
 }
 
+
+<!-- El catálogo no cargó: el aviso va en lugar del input y al presionarlo se vuelve a pedir. El clic no llega al campo, que desplegaría su lista -->
+<ng-template #aviso>
+  <button type="button" class="aviso-carga" matTooltip="Reintentar" [attr.aria-label]="(etiquetaCelda || nodo.nombre) + ': ' + avisoDeCarga"
+    (click)="$event.stopPropagation(); cargarCatalogo()">
+    <span>{{ avisoDeCarga }}</span>
+    <mat-icon>refresh</mat-icon>
+  </button>
+</ng-template>
 
 <mat-autocomplete #sugerencias="matAutocomplete" [displayWith]="enCelda ? mostrarNombre : mostrar"
   (optionSelected)="seleccionar($event.option.value)" class="sugerencias-catalogo" [panelWidth]="enCelda ? anchoListaEnCelda : ''">

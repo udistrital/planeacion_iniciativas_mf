@@ -6,7 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { Observable, of, Subject, throwError, timer } from 'rxjs';
+import { mergeMap } from 'rxjs/operators';
 import { IniciativaService } from '../../iniciativa.service';
 import { ItemCatalogo, NodoDefinicion } from '../../utils';
 import { CampoCatalogoIniciativaComponent, MAXIMO_SUGERENCIAS } from './campo-catalogo-iniciativa.component';
@@ -25,12 +26,16 @@ const MUNICIPIOS: ItemCatalogo[] = [
 describe('CampoCatalogoIniciativaComponent', () => {
   let fixture: ComponentFixture<CampoCatalogoIniciativaComponent>;
   let items: ItemCatalogo[] = [];
+  let consultar: () => Observable<ItemCatalogo[]>;
+  let catalogoCargado$: Subject<string>;
 
   beforeEach(async () => {
+    consultar = () => of(items);
+    catalogoCargado$ = new Subject<string>();
     await TestBed.configureTestingModule({
       declarations: [CampoCatalogoIniciativaComponent],
       imports: [ReactiveFormsModule, MatAutocompleteModule, MatInputModule, MatIconModule, MatTooltipModule, NoopAnimationsModule],
-      providers: [{ provide: IniciativaService, useValue: { catalogo: () => of(items) } }],
+      providers: [{ provide: IniciativaService, useValue: { catalogo: () => consultar(), catalogoCargado$ } }],
     }).compileComponents();
   });
 
@@ -135,6 +140,138 @@ describe('CampoCatalogoIniciativaComponent', () => {
     escribir('6166');
     expect(opciones()).toEqual(['No hay opciones que coincidan.']);
   }));
+
+  it('al salir sin elegir vuelve a mostrar el valor, y al entrar de nuevo la lista sale completa', fakeAsync(() => {
+    items = MUNICIPIOS;
+    montar(nodo('municipio', 'municipios'), { valor: 'M1' });
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const todas = ['M1 - Municipio uno', 'M2 - Municipio dos', 'M3 - Municipio tres'];
+    tick();
+
+    // Se vuelve a entrar con un clic o con el teclado (Tab).
+    const entrarConTab = () => {
+      input.focus();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+    };
+    for (const entrar of [abrirLista, entrarConTab]) {
+      abrirLista();
+      escribir('dos');
+      expect(opciones()).toEqual(['M2 - Municipio dos']);
+
+      input.blur();
+      document.body.click();
+      fixture.detectChanges();
+      tick();
+      expect(opciones()).toEqual([]);
+      expect(input.value).toBe('M1 - Municipio uno');
+
+      entrar();
+      expect(opciones()).toEqual(todas);
+
+      input.blur();
+      document.body.click();
+      fixture.detectChanges();
+      tick();
+    }
+  }));
+
+  it('la flecha abre la lista y deja el foco en el campo, en el formulario y en la celda de una tabla', fakeAsync(() => {
+    items = MUNICIPIOS;
+    for (const enCelda of [false, true]) {
+      montar(nodo('municipio', 'municipios'), { enCelda });
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+      (fixture.nativeElement.querySelector('mat-icon') as HTMLElement).click();
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      expect(opciones().length).toBe(3);
+      expect(document.activeElement).toBe(input);
+      fixture.destroy();
+    }
+  }));
+
+  it('al hacer clic selecciona el valor elegido, para reemplazarlo al escribir; el texto que se busca no', fakeAsync(() => {
+    items = MUNICIPIOS;
+    montar(nodo('municipio', 'municipios'), { valor: 'M1' });
+    tick();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const seleccionado = () => input.value.slice(input.selectionStart || 0, input.selectionEnd || 0);
+
+    abrirLista();
+    expect(seleccionado()).toBe('M1 - Municipio uno');
+
+    escribir('dos');
+    abrirLista();
+    expect(seleccionado()).toBe('');
+    expect(opciones()).toEqual(['M2 - Municipio dos']);
+  }));
+
+  it('si el catálogo no carga lo dice, conserva el valor y al presionar el aviso lo vuelve a pedir', fakeAsync(() => {
+    items = MUNICIPIOS;
+    for (const enCelda of [false, true]) {
+      consultar = () => throwError({ status: 502 });
+      const componente = montar(nodo('municipio', 'municipios'), { enCelda, valor: 'M1' });
+      componente.ngOnChanges({ valor: new SimpleChange(null, 'M1', true) });
+      tick();
+      const elemento: HTMLElement = fixture.nativeElement;
+      const input = elemento.querySelector('input') as HTMLInputElement;
+
+      expect(elemento.querySelector('.aviso-carga').textContent).toContain(
+        enCelda ? 'M1 - No se pudo cargar' : 'M1 - No se pudo cargar la lista, intente de nuevo',
+      );
+      expect(getComputedStyle(input).display).toBe('none');
+      expect(elemento.textContent).not.toContain('Cargando');
+      expect(componente.valor).toBe('M1');
+
+      consultar = () => of(items);
+      (elemento.querySelector('.aviso-carga') as HTMLElement).click();
+      fixture.detectChanges();
+      tick();
+      expect(elemento.querySelector('.aviso-carga')).toBeNull();
+      expect(getComputedStyle(input).display).not.toBe('none');
+      expect(input.value).toBe(enCelda ? 'Municipio uno' : 'M1 - Municipio uno');
+      abrirLista();
+      expect(opciones().length).toBe(3);
+      fixture.destroy();
+    }
+  }));
+
+  it('al reintentar no despliega la lista, y si estaba desplegada cuando el catálogo falla, la cierra', fakeAsync(() => {
+    consultar = () => timer(10).pipe(mergeMap(() => throwError({ status: 502 })));
+    const responder = () => {
+      tick(10);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+    };
+    montar(nodo('municipio', 'municipios'));
+    abrirLista();
+    responder();
+    expect(opciones()).toEqual([]);
+
+    (fixture.nativeElement.querySelector('.aviso-carga') as HTMLElement).click();
+    fixture.detectChanges();
+    responder();
+    expect(opciones()).toEqual([]);
+    expect(fixture.nativeElement.querySelector('.aviso-carga')).not.toBeNull();
+  }));
+
+  it('si no cargó y otro campo carga el mismo catálogo, también lo toma', () => {
+    items = MUNICIPIOS;
+    consultar = () => throwError({ status: 502 });
+    const componente = montar(nodo('municipio', 'municipios'));
+    consultar = () => of(items);
+
+    catalogoCargado$.next('departamentos');
+    expect(componente.errorDeCarga).toBe(true);
+
+    catalogoCargado$.next('municipios');
+    expect(componente.errorDeCarga).toBe(false);
+  });
 
   it('en catálogos grandes muestra las primeras opciones y avisa cuántas faltan', fakeAsync(() => {
     items = Array.from({ length: MAXIMO_SUGERENCIAS + 5 }, (_, i) => ({ codigo: `C${i}`, nombre: `Producto ${i}` }));
