@@ -1,4 +1,4 @@
-import { BehaviorSubject, forkJoin } from 'rxjs';
+import { BehaviorSubject, defer, forkJoin, throwError } from 'rxjs';
 import { IniciativaService } from './iniciativa.service';
 
 describe('IniciativaService', () => {
@@ -77,5 +77,27 @@ describe('IniciativaService', () => {
       cuerpo: { motivo: 'No cumple.' },
     });
     expect(retractacion.cuerpo).toEqual({});
+  });
+
+  it('un catálogo que falló se vuelve a pedir; cuando carga, lo avisa y no se pide más', () => {
+    const items = [{ codigo: '01', nombre: 'Agricultura' }];
+    let peticiones = 0;
+    // Como RequestManager: la petición sale cada vez que alguien se suscribe.
+    const get = () => defer(() => (++peticiones === 1 ? throwError({ status: 502 }) : sinCompletar(items)));
+    servicio = new IniciativaService({ ...request, get } as any, autenticacion as any);
+    const cargados: string[] = [];
+    servicio.catalogoCargado$.subscribe((nombre) => cargados.push(nombre));
+    let fallo = false;
+    const recibidos: any[] = [];
+
+    servicio.catalogo('sectores').subscribe(() => {}, () => (fallo = true));
+    expect(fallo).toBe(true);
+    expect(cargados).toEqual([]);
+
+    servicio.catalogo('sectores').subscribe((respuesta) => recibidos.push(respuesta));
+    servicio.catalogo('sectores').subscribe((respuesta) => recibidos.push(respuesta));
+    expect(recibidos).toEqual([items, items]);
+    expect(cargados).toEqual(['sectores']);
+    expect(peticiones).toBe(2);
   });
 });

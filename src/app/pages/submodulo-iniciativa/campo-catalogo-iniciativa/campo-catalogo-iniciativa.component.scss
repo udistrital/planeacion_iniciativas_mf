@@ -37,6 +37,41 @@
   height: 20px;
 }
 
+/* El catálogo no cargó: el aviso, que es el botón para reintentar, ocupa el lugar del input */
+.iniciativa-campo .oculto,
+.celda-catalogo-caja .oculto {
+  display: none;
+}
+
+.aviso-carga {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  line-height: 1.125;
+  text-align: left;
+  cursor: pointer;
+  /* El campo deshabilitado de Material no recibe clics */
+  pointer-events: auto;
+
+  .mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    font-size: 18px;
+    line-height: 18px;
+  }
+}
+
+.celda-catalogo-caja .aviso-carga {
+  padding: 6px 0 5px;
+  line-height: 1.4;
+}
+
 /* Igual que .celda en celda-iniciativa.component.scss */
 .celda-catalogo {
   display: block;

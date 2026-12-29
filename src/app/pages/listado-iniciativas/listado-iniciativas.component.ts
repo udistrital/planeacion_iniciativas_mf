@@ -42,6 +42,8 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
   readonly iniciativas = new MatTableDataSource<IniciativaListado>([]);
   roles: string[] = [];
   cargando = true;
+  /** La consulta del listado falló: la tabla lo dice, en lugar de decir que no hay iniciativas. */
+  errorAlConsultar = false;
   creando = false;
   /** Id de la iniciativa cuyo reporte se está abriendo (si no se generó al aprobarla, el mid lo genera en ese momento). */
   abriendoReporte: string | null = null;
@@ -101,6 +103,9 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
   mensajeSinFilas(busqueda: string): string {
     if (this.cargando) {
       return 'Cargando iniciativas…';
+    }
+    if (this.errorAlConsultar) {
+      return 'No se pudieron consultar las iniciativas. Recargue la página para intentar de nuevo.';
     }
     if (busqueda) {
       return `No se han encontrado resultados para la búsqueda "${busqueda}"`;
@@ -165,6 +170,7 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
 
   private cargar(): void {
     this.cargando = true;
+    this.errorAlConsultar = false;
     this.servicio
       .iniciativas()
       .pipe(takeUntil(this.destruir$))
@@ -173,7 +179,10 @@ export class ListadoIniciativasComponent implements OnInit, OnDestroy {
           this.iniciativas.data = iniciativas || [];
           this.cargando = false;
         },
-        (error) => this.mostrarError(error),
+        (error) => {
+          this.errorAlConsultar = true;
+          this.mostrarError(error);
+        },
       );
   }
 

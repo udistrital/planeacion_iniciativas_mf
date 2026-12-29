@@ -14,8 +14,8 @@ import {
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { map, startWith, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, merge, Observable, Subject } from 'rxjs';
+import { filter, map, take, takeUntil, tap } from 'rxjs/operators';
 import { IniciativaService } from '../../iniciativa.service';
 import { ItemCatalogo, NodoDefinicion } from '../../utils';
 import { ANCHO_LISTA_EN_CELDA } from '../../utils/constantes';
@@ -39,7 +39,7 @@ export interface Sugerencias {
  * las opciones, y escribir las filtra (algunos catálogos tienen miles de elementos). Si el
  * campo depende de otro (depende_de), solo muestra los hijos del valor elegido allí. Si el
  * elemento tiene descripción, va en gris bajo su nombre en la lista y bajo el campo al elegirlo.
- * Emite el código del elemento.
+ * Emite el código del elemento. Si el catálogo no carga, el campo lo dice y deja reintentar.
  */
 @Component({
     selector: 'app-campo-catalogo-iniciativa',
@@ -61,6 +61,8 @@ export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDe
   @Input() etiquetaCelda = '';
   /** El disparador de la lista que está en pantalla (el del campo o el de la celda). */
   @ViewChild(MatAutocompleteTrigger) private disparador?: MatAutocompleteTrigger;
+  /** El input que está en pantalla (el del campo o el de la celda). */
+  @ViewChild('entrada') private entrada!: ElementRef<HTMLInputElement>;
 
   /** Ancho (px) de la lista dentro de una celda: más que la columna, para que se lean las opciones largas. */
   readonly anchoListaEnCelda = ANCHO_LISTA_EN_CELDA;
@@ -69,9 +71,15 @@ export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDe
   readonly control = new FormControl<ItemCatalogo | string | null>('');
   sugerencias$!: Observable<Sugerencias>;
   cargando = true;
+  /** El catálogo no cargó: el campo conserva su valor, pero no se puede cambiar hasta que cargue. */
+  errorDeCarga = false;
   private items: ItemCatalogo[] = [];
-  /** Vuelve a calcular la lista sin que el usuario escriba: cuando llega el catálogo y cuando cambia el padre. */
+  /** Lo que se está escribiendo para filtrar la lista. Vacío cuando el campo muestra el valor elegido: la lista sale completa. */
+  private busqueda = '';
+  /** Vuelve a calcular la lista sin que el usuario escriba: cuando llega el catálogo, cuando cambia el padre y al entrar al campo. */
   private readonly refrescar$ = new BehaviorSubject<void>(undefined);
+  /** Se vuelve a pedir el catálogo: deja de esperar a que otro campo lo cargue. */
+  private readonly reintento$ = new Subject<void>();
   private readonly destruir$ = new Subject<void>();
 
   constructor(
@@ -89,18 +97,9 @@ export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDe
       .ancestorScrolled(this.elemento, 20)
       .pipe(takeUntil(this.destruir$))
       .subscribe(() => this.cerrarSiNoSeVe());
-    this.sugerencias$ = combineLatest([this.control.valueChanges.pipe(startWith('')), this.refrescar$]).pipe(
-      map(([texto]) => this.filtrar(typeof texto === 'string' ? texto : '')),
-    );
-    this.servicio
-      .catalogo(this.nodo.dato.catalogo!)
-      .pipe(takeUntil(this.destruir$))
-      .subscribe((items) => {
-        this.items = items;
-        this.cargando = false;
-        this.mostrarValorActual();
-        this.refrescar$.next();
-      });
+    const alEscribir$ = this.control.valueChanges.pipe(tap((texto) => (this.busqueda = typeof texto === 'string' ? texto : '')));
+    this.sugerencias$ = merge(alEscribir$, this.refrescar$).pipe(map(() => this.filtrar(this.busqueda)));
+    this.cargarCatalogo();
   }
 
   ngOnChanges(cambios: SimpleChanges): void {
@@ -120,24 +119,74 @@ export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDe
     }
   }
 
+  /** Pide el catálogo, al crear el campo y al presionar el aviso de que no cargó. */
+  cargarCatalogo(): void {
+    this.reintento$.next();
+    this.cargando = true;
+    this.errorDeCarga = false;
+    this.servicio
+      .catalogo(this.nodo.dato.catalogo!)
+      .pipe(takeUntil(this.destruir$))
+      .subscribe(
+        (items) => {
+          this.items = items;
+          this.cargando = false;
+          this.mostrarValorActual();
+          this.refrescar$.next();
+        },
+        () => {
+          this.cargando = false;
+          this.errorDeCarga = true;
+          this.disparador?.closePanel();
+          this.esperarCatalogo();
+        },
+      );
+  }
+
   /** Falta elegir el campo del que depende (p. ej. el sector antes que el programa). */
   get faltaPadre(): boolean {
     return !!this.nodo.dato.depende_de && !this.padre;
   }
 
-  /** Texto del campo vacío. */
+  /** Aviso de que el catálogo no cargó: con el código guardado, salvo que sea un id interno (sin_codigo). */
+  get avisoDeCarga(): string {
+    const aviso = this.enCelda ? 'No se pudo cargar' : 'No se pudo cargar la lista, intente de nuevo';
+    return this.valor && !this.nodo.dato.sin_codigo ? `${this.valor} - ${aviso}` : aviso;
+  }
+
+  /** Texto del campo vacío; en la celda, más corto. */
   get textoGuia(): string {
     if (this.cargando) {
       return 'Cargando…';
     }
-    return this.faltaPadre ? 'Elija primero el campo anterior' : 'Seleccione o escriba para buscar';
+    if (this.faltaPadre) {
+      return this.enCelda ? 'Elija primero el anterior' : 'Elija primero el campo anterior';
+    }
+    return this.enCelda ? 'Seleccione' : 'Seleccione o escriba para buscar';
   }
 
-  /** Despliega la lista al hacer clic, aunque el campo ya tenga el foco (como un select). */
+  /**
+   * Despliega la lista al hacer clic en el campo o en su flecha, aunque el campo ya tenga el foco (como
+   * un select). El valor elegido queda seleccionado, para que lo que se escriba lo reemplace; si se está
+   * buscando, el texto no se toca.
+   */
   abrir(disparador: MatAutocompleteTrigger): void {
-    if (!this.deshabilitado && !disparador.panelOpen) {
+    if (this.deshabilitado) {
+      return;
+    }
+    this.entrada.nativeElement.focus();
+    this.alEntrar();
+    if (!disparador.panelOpen) {
       disparador.openPanel();
     }
+    if (!this.busqueda) {
+      this.entrada.nativeElement.select();
+    }
+  }
+
+  /** Muestra la lista según lo que haya escrito en el campo: completa si no se está buscando. */
+  alEntrar(): void {
+    this.refrescar$.next();
   }
 
   /** Cierra la lista abierta si el campo ya no se ve en pantalla. */
@@ -192,11 +241,27 @@ export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDe
     this.control.setValue(item || '', { emitEvent: false });
   }
 
-  /** Si se escribió sin elegir una sugerencia, vuelve a mostrar el valor guardado. */
+  /**
+   * Si se escribió sin elegir una sugerencia, vuelve a mostrar el valor guardado. La lista se
+   * recalcula al entrar de nuevo (alEntrar) y no aquí: el campo también pierde el foco al hacer clic
+   * en una opción, y las opciones se moverían bajo el cursor.
+   */
   alSalir(): void {
     if (typeof this.control.value === 'string') {
       this.mostrarValorActual();
     }
+  }
+
+  /** Si otro campo logra cargar el mismo catálogo (p. ej. el de otra fila de la tabla), este también lo toma. */
+  private esperarCatalogo(): void {
+    this.servicio.catalogoCargado$
+      .pipe(
+        filter((nombre) => nombre === this.nodo.dato.catalogo),
+        take(1),
+        takeUntil(this.reintento$),
+        takeUntil(this.destruir$),
+      )
+      .subscribe(() => this.cargarCatalogo());
   }
 
   private filtrar(texto: string): Sugerencias {
@@ -225,6 +290,7 @@ export class CampoCatalogoIniciativaComponent implements OnInit, OnChanges, OnDe
   }
 
   private mostrarValorActual(): void {
+    this.busqueda = '';
     this.control.setValue(this.valor ? this.buscar(this.valor) || this.valor : '', { emitEvent: false });
   }
 }
